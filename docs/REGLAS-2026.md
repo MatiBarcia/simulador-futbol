@@ -25,13 +25,14 @@ quién juega las copas de la siguiente. Todo esto va como **configuración por t
 | 5 | **Copa Argentina** | 64 equipos de 5 categorías | Eliminación directa, partido único | ⏳ Quedan 2 partidos |
 | 6 | **Supercopa Argentina** | Ganador del Trofeo de Campeones (N-1) vs. campeón de la Copa Argentina (N-1) | Partido único, neutral (art. 29) | ⏳ 2026: Estudiantes vs. Ind. Rivadavia, 12/11 en Córdoba ⚠️ (la fecha cambió varias veces) |
 | 7 | **Supercopa Internacional** | Ganador del Trofeo de Campeones (N-1) vs. Campeón de Liga (N-1) | Partido único, neutral y en el exterior (art. 30) | ✅ Rosario Central (3-1 a Estudiantes, 26/09) |
-| 8 | **Recopa de Campeones** | Campeones de Copa Argentina, Supercopa Argentina y Supercopa Internacional (N-1) | Triangular (art. 31) | 🆕 **Desde 2027** |
+| 8 | **Recopa de Campeones** | Campeón de la Copa Argentina (N-1) y ganadores de las Supercopas que salen de los títulos de N-1 | Triangular (art. 31) | 🆕 **Desde 2027** |
 
 En 2026 son 7 títulos. Desde 2027 son 8.
 
-**Ojo con los nombres de las ediciones:** el reglamento 2026 llama "Supercopa Argentina 2027" y "Supercopa Internacional 2027"
-a las que se juegan con los campeones de 2026. Pero la Recopa 2027 se juega con los ganadores de las Supercopas "2026",
-que son las que se están jugando este año (Estudiantes/Ind. Rivadavia y Rosario Central).
+**Cómo se encadenan:** con los títulos de una temporada sale un solo árbol. La Copa Argentina de ese año se usa dos
+veces: define a un rival de la Supercopa Argentina y además da un lugar directo en la Recopa. La primera Recopa (2027) se
+arma con los títulos de 2026: Trofeo de Campeones 2026 (Belgrano vs. campeón del Clausura), Copa Argentina 2026 y Campeón
+de Liga 2026. Las Supercopas que se juegan en 2026 (con los títulos de 2025) no dan lugar en la Recopa.
 
 Títulos internacionales que también puede ganar un equipo de Primera (fuera de la AFA, para más adelante):
 Copa Libertadores, Copa Sudamericana, Recopa Sudamericana e Intercontinental / Mundial de Clubes.
@@ -40,9 +41,9 @@ Copa Libertadores, Copa Sudamericana, Recopa Sudamericana e Intercontinental / M
 
 ```
 Temporada N:   Apertura ─┐
-               Clausura ─┴─► Trofeo de Campeones N ──┬──► Supercopa Argentina (N+1) ◄── Copa Argentina N
-               Tabla General ─► Campeón de Liga N ───┴──► Supercopa Internacional (N+1)
-Temporada N+1: Copa Argentina N+1 + Supercopa Argentina N+1 + Supercopa Internacional N+1 ─► Recopa de Campeones N+2
+               Clausura ─┴─► Trofeo de Campeones N ──┬──► Supercopa Argentina (N+1) ◄── Copa Argentina N ──┐
+               Tabla General ─► Campeón de Liga N ───┴──► Supercopa Internacional (N+1)                    │
+Temporada N+1: Supercopa Argentina N+1 + Supercopa Internacional N+1 + Copa Argentina N ─► Recopa de Campeones N+1
 ```
 
 ---
@@ -197,13 +198,13 @@ La fase de entrada de cada cupo sale de Wikipedia y de la prensa ⚠️, porque 
 
 ## 10. Recopa de Campeones (art. 31, desde 2027)
 
-- **Participantes** (con los títulos de 2026):
-  - a. ganador de la Copa Argentina;
+- **Participantes** (la primera, 2027, con los títulos de 2026):
+  - a. ganador de la Copa Argentina (la misma que define a un rival de la Supercopa Argentina);
   - b. ganador de la Supercopa Argentina. Si es el mismo que a., entra el subcampeón de la Supercopa Argentina;
   - c. ganador de la Supercopa Internacional. Si repite con a. o b., entra el subcampeón de la Supercopa Internacional;
   - d. si después de eso sigue repitiéndose algún equipo, entra el subcampeón de la Copa Argentina.
-  - Ejemplo real para 2027: la Supercopa Internacional 2026 la ganó Rosario Central, y la Supercopa Argentina 2026 (Estudiantes vs. Ind. Rivadavia)
-    y la Copa Argentina 2026 todavía están en juego.
+  - Ejemplo para 2027: campeón de la Copa Argentina 2026 + ganador de Trofeo 2026 vs. ese campeón (Supercopa Argentina)
+    + ganador de Trofeo 2026 vs. Campeón de Liga 2026 (Supercopa Internacional).
 - **Triangular** en estadios que designa la AFA:
   1. Ganador Supercopa Argentina vs. ganador Supercopa Internacional.
   2. Ganador Copa Argentina vs. **perdedor** del partido 1.

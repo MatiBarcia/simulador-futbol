@@ -42,7 +42,8 @@ export function supercopaInternacionalTeams(trofeoChampion: TeamId, annual: Team
 }
 
 /**
- * Recopa de Campeones (N+2): campeones de la Copa Argentina, la Supercopa Argentina y la Supercopa Internacional de N+1.
+ * Recopa de Campeones (N+1): campeón de la Copa Argentina N y ganadores de la Supercopa Argentina y la Supercopa Internacional
+ * que salen de los títulos de N.
  * Si un club se repite, entra el subcampeón de la Supercopa que repite y, si sigue repitiéndose, el subcampeón de la Copa Argentina (art. 31).
  */
 export function recopaTeams(copaArgentina: Finalists, supercopaArgentina: Finalists, supercopaInternacional: Finalists): TeamId[] {

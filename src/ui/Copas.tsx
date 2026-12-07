@@ -17,8 +17,8 @@ interface Props {
 /** Árbol de títulos nacionales: la Recopa arriba y, hacia abajo, los títulos que definen quién la juega. */
 export function Copas({ seasons, cups, current, teams }: Props) {
   const { precomputed } = usePrecomputed(seasons, cups);
-  const years = [current + 1, current + 2];
-  const [year, setYear] = useState(current + 2);
+  // La Recopa del año que viene se juega con los títulos de esta temporada.
+  const year = current + 1;
   const graph = useMemo(
     () => buildTitleGraph({ seasons, cups, current, odds: precomputed?.teams, tournamentId: precomputed?.tournamentId }, year),
     [seasons, cups, current, precomputed, year],
@@ -26,20 +26,11 @@ export function Copas({ seasons, cups, current, teams }: Props) {
 
   return (
     <section className="card">
-      <h3>Camino a la Recopa de Campeones</h3>
+      <h3>Camino a la Recopa de Campeones {year}</h3>
       <p className="note">
         Cada título define quién juega el de arriba. Los que todavía no se definieron muestran la chance de cada equipo, según las simulaciones del
         Simulador.
       </p>
-      <div className="toolbar">
-        <div className="segmented" role="tablist">
-          {years.map((y) => (
-            <button key={y} role="tab" aria-selected={y === year} onClick={() => setYear(y)}>
-              Recopa {y}
-            </button>
-          ))}
-        </div>
-      </div>
       <TitleTree graph={graph} teams={teams} />
     </section>
   );
