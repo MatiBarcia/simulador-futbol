@@ -55,9 +55,9 @@ export const TITLE_NAMES: Record<TitleKind, string> = {
 
 /** Quién juega cada título (para mostrarlo debajo del nombre). */
 export const TITLE_RULES: Record<TitleKind, string> = {
-  recopa: 'Triangular entre el campeón de la Copa Argentina y los ganadores de la Supercopa Argentina y la Supercopa Internacional',
-  supercopaArgentina: 'Ganador del Trofeo de Campeones vs. campeón de la Copa Argentina',
-  supercopaInternacional: 'Ganador del Trofeo de Campeones vs. Campeón de Liga',
+  recopa: 'Triangular entre los campeones de la Copa Argentina, la Supercopa Argentina y la Supercopa Internacional del año anterior',
+  supercopaArgentina: 'Ganador del Trofeo de Campeones vs. campeón de la Copa Argentina del año anterior',
+  supercopaInternacional: 'Ganador del Trofeo de Campeones vs. Campeón de Liga del año anterior',
   trofeo: 'Campeón del Apertura vs. campeón del Clausura',
   copaArgentina: '64 equipos de todas las categorías, eliminación directa',
   liga: '1° de la tabla anual',
@@ -79,32 +79,33 @@ export interface TitleGraphInput {
 }
 
 /**
- * El árbol que termina en la Recopa de `recopaYear`, con los títulos de la temporada anterior (N): el Apertura y el
- * Clausura definen el Trofeo de Campeones; el Trofeo y la Copa Argentina, la Supercopa Argentina; el Trofeo y el Campeón
- * de Liga, la Supercopa Internacional. La Recopa la juegan el campeón de esa misma Copa Argentina y los ganadores de las
- * dos supercopas.
+ * El árbol que termina en la Recopa de `recopaYear`. La Recopa de N+1 la juegan los campeones de la Copa Argentina y las
+ * Supercopas de N; las Supercopas de N salen del Trofeo, la Copa Argentina y el Campeón de Liga de N-1; el Trofeo, del
+ * Apertura y el Clausura.
  */
 export function buildTitleGraph(input: TitleGraphInput, recopaYear: number): TitleGraph {
-  const n = recopaYear - 1; // temporada de los títulos que definen esta Recopa
+  const n = recopaYear - 1; // año de las supercopas que definen esta Recopa
+  const prev = n - 1; // año de los títulos que definen esas supercopas
   const nodes: Record<string, TitleNode> = {};
   const add = (kind: TitleKind, year: number, inputs: string[] = []) => {
     nodes[id(kind, year)] = { id: id(kind, year), kind, year, inputs, state: titleState(input, kind, year) };
   };
-  add('recopa', recopaYear, [id('supercopaArgentina', recopaYear), id('copaArgentina', n), id('supercopaInternacional', recopaYear)]);
-  add('supercopaArgentina', recopaYear, [id('trofeo', n), id('copaArgentina', n)]);
-  add('supercopaInternacional', recopaYear, [id('trofeo', n), id('liga', n)]);
+  add('recopa', recopaYear, [id('copaArgentina', n), id('supercopaArgentina', n), id('supercopaInternacional', n)]);
   add('copaArgentina', n);
-  add('trofeo', n, [id('apertura', n), id('clausura', n)]);
-  add('liga', n);
-  add('apertura', n);
-  add('clausura', n);
+  add('supercopaArgentina', n, [id('copaArgentina', prev), id('trofeo', prev)]);
+  add('supercopaInternacional', n, [id('trofeo', prev), id('liga', prev)]);
+  add('copaArgentina', prev);
+  add('trofeo', prev, [id('apertura', prev), id('clausura', prev)]);
+  add('liga', prev);
+  add('apertura', prev);
+  add('clausura', prev);
   return {
     year: recopaYear,
     levels: [
       [id('recopa', recopaYear)],
-      [id('supercopaArgentina', recopaYear), id('supercopaInternacional', recopaYear)],
-      [id('trofeo', n), id('copaArgentina', n), id('liga', n)],
-      [id('apertura', n), id('clausura', n)],
+      [id('copaArgentina', n), id('supercopaArgentina', n), id('supercopaInternacional', n)],
+      [id('copaArgentina', prev), id('trofeo', prev), id('liga', prev)],
+      [id('apertura', prev), id('clausura', prev)],
     ],
     nodes,
   };

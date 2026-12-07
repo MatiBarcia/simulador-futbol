@@ -1,7 +1,7 @@
 // Monte Carlo del resto de la temporada: completa los partidos que faltan (o usa los resultados que fijó el usuario),
 // define descensos, playoffs, campeones y cupos a copas, y guarda cada escenario para poder analizarlo después.
 import type { Match, Phase, SeasonData, TeamId } from '../domain/types.ts';
-import { promediosRules, qualificationRules, seasonRules } from '../rules/lpf.ts';
+import { knownTitle, promediosRules, qualificationRules, seasonRules } from '../rules/lpf.ts';
 import { buildBracket, matchWinner } from './bracket.ts';
 import { completeCup, cupProgress } from './cups.ts';
 import type { ZoneTable } from './league.ts';
@@ -154,6 +154,7 @@ export function createSimulation(input: Omit<SimulationInput, 'iterations'>): { 
     const winner = final && matchWinner(final);
     if (winner) finishedFinalists.set(t, { champion: winner, runnerUp: winner === final.homeId ? final.awayId : final.homeId });
   }
+  const supercopaInternacional = knownTitle(input.season, 'supercopaInternacional');
 
   const p = promediosRules(input.season);
   const q = qualificationRules(input.season);
@@ -301,8 +302,7 @@ export function createSimulation(input: Omit<SimulationInput, 'iterations'>): { 
       }
       for (const t of cups.sudamericana) objective(t, 'sudamericana');
 
-      // Trofeo de Campeones (campeones del Apertura y el Clausura), las supercopas del año que viene y, con sus ganadores
-      // y el campeón de la Copa Argentina, la Recopa de Campeones.
+      // Trofeo de Campeones (campeones del Apertura y el Clausura) y quién juega las supercopas del año que viene.
       const apertura = finishedFinalists.get('apertura');
       if (tournamentId === 'clausura' && apertura && finalists) {
         const plan = trofeoPlan(apertura, finalists);
@@ -312,18 +312,17 @@ export function createSimulation(input: Omit<SimulationInput, 'iterations'>): { 
         const trofeo = { champion: trofeoWinner, runnerUp: trofeoWinner === first ? rival : first };
         objective(trofeo.champion, 'trofeo');
         outcome('champion:trofeo', allTeamIndex.get(trofeo.champion)!);
-        const final = ([home, away]: [TeamId, TeamId]): Finalists => {
-          const winner = matchWinner(knockout(home, away, true, sampler, rng))!;
-          return { champion: winner, runnerUp: winner === home ? away : home };
-        };
-        const superInt = supercopaInternacionalTeams(trofeo.champion, annualOrder, relegated);
-        for (const t of superInt) objective(t, 'superInt');
-        if (copaArgentina.champion && copaArgentina.runnerUp) {
-          const superArg = supercopaArgentinaTeams(trofeo, copaArgentina.champion);
-          for (const t of superArg) objective(t, 'superArg');
-          const recopa = recopaTeams({ champion: copaArgentina.champion, runnerUp: copaArgentina.runnerUp }, final(superArg), final(superInt));
-          for (const t of recopa) objective(t, 'recopa');
-        }
+        if (copaArgentina.champion) for (const t of supercopaArgentinaTeams(trofeo, copaArgentina.champion)) objective(t, 'superArg');
+        for (const t of supercopaInternacionalTeams(trofeo.champion, annualOrder, relegated)) objective(t, 'superInt');
+      }
+      // Recopa de Campeones del año que viene: campeones de la Copa Argentina y de las supercopas que se juegan este año.
+      if (copaArgentina.champion && copaArgentina.runnerUp && supercopa.champion && supercopa.runnerUp && supercopaInternacional) {
+        const recopa = recopaTeams(
+          { champion: copaArgentina.champion, runnerUp: copaArgentina.runnerUp },
+          { champion: supercopa.champion, runnerUp: supercopa.runnerUp },
+          supercopaInternacional,
+        );
+        for (const t of recopa) objective(t, 'recopa');
       }
     }
 

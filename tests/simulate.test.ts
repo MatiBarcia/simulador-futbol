@@ -70,11 +70,9 @@ describe('simulate', () => {
     expect(sum(result.teams.map((t) => t.superArg))).toBeCloseTo(2, 10);
     expect(sum(result.teams.map((t) => t.superInt))).toBeCloseTo(2, 10);
     expect(sum(result.teams.map((t) => t.recopa))).toBeCloseTo(3, 10);
-    // Belgrano (campeón del Apertura) juega el Trofeo. La Recopa la juega el campeón de la Copa Argentina de este año
-    // (siempre clasifica) con los ganadores de las supercopas que salen de los títulos de este año.
+    // Belgrano (campeón del Apertura) juega el Trofeo; Rosario Central ganó la Supercopa Internacional 2026: juega la Recopa.
     expect(result.teams.find((t) => t.teamId === 'belgrano')!.trofeo).toBeGreaterThan(0);
-    for (const t of result.teams) expect(t.recopa).toBeGreaterThanOrEqual(t.copaArgentina - 1e-12);
-    for (const t of result.teams) expect(t.recopa).toBeLessThanOrEqual(t.copaArgentina + t.superArg + t.superInt + 1e-12);
+    expect(result.teams.find((t) => t.teamId === 'rosario-central')!.recopa).toBe(1);
     // Solo Estudiantes o Ind. Rivadavia pueden ganar la Supercopa Argentina 2026.
     const supercopa = result.teams.filter((t) => t.supercopaArgentina > 0).map((t) => t.teamId).sort();
     expect(supercopa).toEqual(['estudiantes-lp', 'independiente-rivadavia']);

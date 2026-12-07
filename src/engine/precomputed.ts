@@ -8,8 +8,8 @@ import type { SimEvent, SimulationResult, TeamOdds } from './simulate.ts';
 
 export const GOALS: Goal[] = ['libertadores', 'sudamericana', 'playoffs', 'champion', 'safe'];
 
-/** Se sube cuando cambia el formato o lo que significa un objetivo: un archivo de otra versión no se reutiliza ni se muestra. */
-export const PRECOMPUTED_VERSION = 4; // 4: la Recopa sale de los títulos de esta temporada
+/** Se sube cuando cambia el formato: un archivo de otra versión no se reutiliza ni se muestra. */
+export const PRECOMPUTED_VERSION = 3;
 
 type SerializedEffect = Omit<EventEffect, 'event'>;
 
