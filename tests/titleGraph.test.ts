@@ -26,6 +26,8 @@ describe('buildTitleGraph', () => {
     const { seasons, cups } = await load();
     const g = buildTitleGraph({ seasons, cups, current: 2026 }, 2027);
     expect(g.levels.flat()).toHaveLength(9);
+    // Ningún título se superpone con otro en su fila.
+    for (const level of g.levels) for (let i = 1; i < level.length; i++) expect(level[i].col).toBeGreaterThanOrEqual(level[i - 1].col + 2);
     expect(champion(g.nodes['apertura-2025'].state)).toBe('platense');
     expect(champion(g.nodes['clausura-2025'].state)).toBe('estudiantes-lp');
     expect(champion(g.nodes['trofeo-2025'].state)).toBe('estudiantes-lp');

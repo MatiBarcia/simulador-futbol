@@ -34,11 +34,16 @@ export interface TitleNode {
   state: TitleState;
 }
 
+export const TREE_COLUMNS = 6;
+
 export interface TitleGraph {
   /** Año de la Recopa de arriba. */
   year: number;
-  /** Filas de arriba hacia abajo, con los ids de los títulos en el orden en que se dibujan. */
-  levels: string[][];
+  /**
+   * Filas de arriba hacia abajo. Cada título ocupa 2 de las `TREE_COLUMNS` columnas a partir de `col` (1 = la primera):
+   * las posiciones están elegidas para que ninguna línea se cruce con otra.
+   */
+  levels: { id: string; col: number }[][];
   nodes: Record<string, TitleNode>;
 }
 
@@ -101,11 +106,23 @@ export function buildTitleGraph(input: TitleGraphInput, recopaYear: number): Tit
   add('clausura', prev);
   return {
     year: recopaYear,
+    // Cada supercopa arriba de los títulos que la definen; la Copa Argentina N (va directo a la Recopa) en el medio.
     levels: [
-      [id('recopa', recopaYear)],
-      [id('copaArgentina', n), id('supercopaArgentina', n), id('supercopaInternacional', n)],
-      [id('copaArgentina', prev), id('trofeo', prev), id('liga', prev)],
-      [id('apertura', prev), id('clausura', prev)],
+      [{ id: id('recopa', recopaYear), col: 3 }],
+      [
+        { id: id('supercopaArgentina', n), col: 1 },
+        { id: id('copaArgentina', n), col: 3 },
+        { id: id('supercopaInternacional', n), col: 5 },
+      ],
+      [
+        { id: id('copaArgentina', prev), col: 1 },
+        { id: id('trofeo', prev), col: 3 },
+        { id: id('liga', prev), col: 5 },
+      ],
+      [
+        { id: id('apertura', prev), col: 2 },
+        { id: id('clausura', prev), col: 4 },
+      ],
     ],
     nodes,
   };

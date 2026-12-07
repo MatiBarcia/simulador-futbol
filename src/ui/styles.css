@@ -1465,36 +1465,21 @@ button.own-result[aria-pressed='true']::before {
   overflow: visible;
 }
 
-/* Un color por título de arriba: sus líneas y el borde superior de su tarjeta. */
-:root {
-  --edge-0: #d4a017;
-  --edge-1: #3b82f6;
-  --edge-2: #a855f7;
-  --edge-3: #16a34a;
-}
-
+/* Líneas: enteras hasta los títulos ya definidos, punteadas hasta los que faltan. */
 .tree-lines path {
   fill: none;
-  stroke-width: 2;
-  stroke-dasharray: 6 4;
-  opacity: 0.75;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+  opacity: 0.6;
 }
 
-/* Las que llegan a un título ya jugado van enteras. */
 .tree-lines path.done {
+  stroke: var(--accent);
   stroke-dasharray: none;
-  opacity: 1;
+  opacity: 0.9;
 }
-
-.tree-lines .edge-0 { stroke: var(--edge-0); }
-.tree-lines .edge-1 { stroke: var(--edge-1); }
-.tree-lines .edge-2 { stroke: var(--edge-2); }
-.tree-lines .edge-3 { stroke: var(--edge-3); }
-
-.title-tree .title-card.edge-0 { border-top: 3px solid var(--edge-0); }
-.title-tree .title-card.edge-1 { border-top: 3px solid var(--edge-1); }
-.title-tree .title-card.edge-2 { border-top: 3px solid var(--edge-2); }
-.title-tree .title-card.edge-3 { border-top: 3px solid var(--edge-3); }
 
 .tree-level {
   display: grid;

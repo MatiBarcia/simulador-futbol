@@ -202,8 +202,8 @@ La fase de entrada de cada cupo sale de Wikipedia y de la prensa ⚠️, porque 
   - b. ganador de la Supercopa Argentina. Si es el mismo que a., entra el subcampeón de la Supercopa Argentina;
   - c. ganador de la Supercopa Internacional. Si repite con a. o b., entra el subcampeón de la Supercopa Internacional;
   - d. si después de eso sigue repitiéndose algún equipo, entra el subcampeón de la Copa Argentina.
-  - Ejemplo real para 2027: la Supercopa Internacional 2026 la ganó Rosario Central, y la Supercopa Argentina 2026 (Estudiantes vs. Ind. Rivadavia)
-    y la Copa Argentina 2026 todavía están en juego.
+  - Recopa 2027: **Boca** (Copa Argentina 2026, 3-0 a Platense), **Estudiantes** (Supercopa Argentina 2026, 3-2 a Ind. Rivadavia)
+    y **Rosario Central** (Supercopa Internacional 2026, 3-1 a Estudiantes).
 - **Triangular** en estadios que designa la AFA:
   1. Ganador Supercopa Argentina vs. ganador Supercopa Internacional.
   2. Ganador Copa Argentina vs. **perdedor** del partido 1.

@@ -9,7 +9,7 @@ import type { SimEvent, SimulationResult, TeamOdds } from './simulate.ts';
 export const GOALS: Goal[] = ['libertadores', 'sudamericana', 'playoffs', 'champion', 'safe'];
 
 /** Se sube cuando cambia el formato: un archivo de otra versión no se reutiliza ni se muestra. */
-export const PRECOMPUTED_VERSION = 3;
+export const PRECOMPUTED_VERSION = 5; // 5: vuelve la Recopa con las supercopas que se juegan este año (la 4 la armaba con las del año que viene)
 
 type SerializedEffect = Omit<EventEffect, 'event'>;
 

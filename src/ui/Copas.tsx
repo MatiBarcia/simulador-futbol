@@ -1,6 +1,6 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { SeasonData, Team, TeamId } from '../domain/types.ts';
-import { buildTitleGraph, TITLE_NAMES, TITLE_RULES, type Odds, type TitleGraph, type TitleNode } from '../engine/titleGraph.ts';
+import { buildTitleGraph, TITLE_NAMES, TITLE_RULES, TREE_COLUMNS, type Odds, type TitleGraph, type TitleNode } from '../engine/titleGraph.ts';
 import { dateFormat, shortDate } from './format.ts';
 import { pct } from './simulator/labels.ts';
 import { TeamCell } from './TeamCell.tsx';
@@ -18,7 +18,7 @@ interface Props {
 export function Copas({ seasons, cups, current, teams }: Props) {
   const { precomputed } = usePrecomputed(seasons, cups);
   const years = [current + 1, current + 2];
-  const [year, setYear] = useState(current + 2);
+  const [year, setYear] = useState(current + 1);
   const graph = useMemo(
     () => buildTitleGraph({ seasons, cups, current, odds: precomputed?.teams, tournamentId: precomputed?.tournamentId }, year),
     [seasons, cups, current, precomputed, year],
@@ -45,37 +45,44 @@ export function Copas({ seasons, cups, current, teams }: Props) {
   );
 }
 
-/** Colores de las líneas: cada título que tiene títulos debajo usa uno, y su tarjeta lleva un borde del mismo color. */
-const EDGE_COLORS = 4;
-
 interface Line {
   key: string;
   d: string;
   done: boolean;
-  color: number;
 }
 
-type Box = { left: number; top: number; bottom: number; width: number; center: number };
+type Box = { left: number; right: number; top: number; bottom: number; center: number };
 
-/** Punto de salida i de k en el borde de abajo de una tarjeta (para que cada línea salga por su propio lugar). */
-const exitPoint = (box: Box, i: number, k: number) => box.left + (box.width * (i + 1)) / (k + 1);
+/** Margen para que una línea no salga pegada al borde redondeado de una tarjeta. */
+const EDGE_MARGIN = 18;
+/** A qué altura sobre la tarjeta de abajo dobla la línea (la mitad del espacio entre filas). */
+const BEND_ABOVE = 18;
+const RADIUS = 8;
 
 /**
- * Punto de llegada i de k en el borde de arriba. Cuando a un título llegan varias líneas, entran más juntas que las
- * salidas (40% y 60% en vez de 33% y 66%), así una línea que llega nunca cae justo sobre una que sale de la tarjeta de arriba.
+ * Línea de un título (arriba) al que lo define (abajo). Si las tarjetas se superponen en horizontal, una recta vertical;
+ * si no, baja, dobla una sola vez justo arriba de la tarjeta de abajo y entra vertical (como en un organigrama).
  */
-const entryPoint = (box: Box, i: number, k: number) => (k === 1 ? box.center : box.left + box.width * (0.4 + (0.2 * i) / (k - 1)));
+function connector(parent: Box, child: Box, entryOffset: number): string {
+  const lo = Math.max(parent.left, child.left) + EDGE_MARGIN;
+  const hi = Math.min(parent.right, child.right) - EDGE_MARGIN;
+  if (lo <= hi) {
+    const x = Math.min(Math.max(child.center, lo), hi);
+    return `M${x},${parent.bottom} V${child.top}`;
+  }
+  const toRight = child.center > parent.center;
+  const x1 = toRight ? parent.right - EDGE_MARGIN : parent.left + EDGE_MARGIN;
+  const x2 = child.center + entryOffset;
+  const y = child.top - BEND_ABOVE;
+  const r = Math.min(RADIUS, Math.abs(x2 - x1) / 2, BEND_ABOVE);
+  const dir = toRight ? 1 : -1;
+  return `M${x1},${parent.bottom} V${y - r} Q${x1},${y} ${x1 + dir * r},${y} H${x2 - dir * r} Q${x2},${y} ${x2},${y + r} V${child.top}`;
+}
 
 function TitleTree({ graph, teams }: { graph: TitleGraph; teams: Map<TeamId, Team> }) {
   const container = useRef<HTMLDivElement>(null);
   const cards = useRef(new Map<string, HTMLElement>());
   const [lines, setLines] = useState<Line[]>([]);
-
-  // Un color por cada título con títulos debajo, en el orden en que se dibujan.
-  const colors = useMemo(() => {
-    const parents = graph.levels.flat().filter((id) => graph.nodes[id].inputs.length > 0);
-    return new Map(parents.map((id, i) => [id, i % EDGE_COLORS]));
-  }, [graph]);
 
   // Las líneas se dibujan midiendo dónde quedó cada tarjeta (y se vuelven a medir si cambia el tamaño).
   useLayoutEffect(() => {
@@ -86,34 +93,24 @@ function TitleTree({ graph, teams }: { graph: TitleGraph; teams: Map<TeamId, Tea
       const boxes = new Map<string, Box>();
       for (const [id, el] of cards.current) {
         const r = el.getBoundingClientRect();
-        boxes.set(id, { left: r.left - base.left, top: r.top - base.top, bottom: r.bottom - base.top, width: r.width, center: r.left - base.left + r.width / 2 });
+        const left = r.left - base.left;
+        boxes.set(id, { left, right: left + r.width, top: r.top - base.top, bottom: r.bottom - base.top, center: left + r.width / 2 });
       }
-      const byX = (a: string, b: string) => boxes.get(a)!.center - boxes.get(b)!.center;
-      // Para cada título de abajo, quiénes lo usan (ordenados de izquierda a derecha).
-      const parentsOf = new Map<string, string[]>();
-      for (const node of Object.values(graph.nodes)) {
-        for (const input of node.inputs) parentsOf.set(input, [...(parentsOf.get(input) ?? []), node.id]);
-      }
+      // Cuántos títulos de arriba usan a cada uno: si son varios, cada línea entra un poco corrida hacia su lado.
+      const users = new Map<string, number>();
+      for (const node of Object.values(graph.nodes)) for (const input of node.inputs) users.set(input, (users.get(input) ?? 0) + 1);
 
       const next: Line[] = [];
       for (const node of Object.values(graph.nodes)) {
         const parent = boxes.get(node.id);
         if (!parent) continue;
-        const inputs = node.inputs.filter((id) => boxes.has(id)).sort(byX);
-        inputs.forEach((inputId, i) => {
-          const child = boxes.get(inputId)!;
-          const siblings = (parentsOf.get(inputId) ?? []).filter((id) => boxes.has(id)).sort(byX);
-          const x1 = exitPoint(parent, i, inputs.length);
-          const x2 = entryPoint(child, siblings.indexOf(node.id), siblings.length);
-          const bend = (child.top - parent.bottom) / 2;
-          next.push({
-            key: `${node.id}-${inputId}`,
-            // Una curva suave: sale vertical de la tarjeta de arriba y llega vertical a la de abajo.
-            d: `M${x1},${parent.bottom} C${x1},${parent.bottom + bend} ${x2},${child.top - bend} ${x2},${child.top}`,
-            done: graph.nodes[inputId].state.kind === 'decided',
-            color: colors.get(node.id) ?? 0,
-          });
-        });
+        for (const inputId of node.inputs) {
+          const child = boxes.get(inputId);
+          if (!child) continue;
+          const shared = (users.get(inputId) ?? 1) > 1;
+          const offset = shared ? Math.sign(parent.center - child.center) * 10 : 0;
+          next.push({ key: `${node.id}-${inputId}`, d: connector(parent, child, offset), done: graph.nodes[inputId].state.kind === 'decided' });
+        }
       }
       setLines(next);
     };
@@ -122,24 +119,24 @@ function TitleTree({ graph, teams }: { graph: TitleGraph; teams: Map<TeamId, Tea
     observer.observe(root);
     for (const el of cards.current.values()) observer.observe(el);
     return () => observer.disconnect();
-  }, [graph, colors]);
+  }, [graph]);
 
   return (
     <div className="tree-scroll">
       <div className="title-tree" ref={container}>
         <svg className="tree-lines" aria-hidden>
           {lines.map((l) => (
-            <path key={l.key} d={l.d} className={`edge-${l.color} ${l.done ? 'done' : ''}`} />
+            <path key={l.key} d={l.d} className={l.done ? 'done' : undefined} />
           ))}
         </svg>
         {graph.levels.map((level, i) => (
-          <div key={i} className="tree-level" style={{ gridTemplateColumns: `repeat(${level.length}, minmax(0, 1fr))` }}>
-            {level.map((id) => (
+          <div key={i} className="tree-level" style={{ gridTemplateColumns: `repeat(${TREE_COLUMNS}, minmax(0, 1fr))` }}>
+            {level.map(({ id, col }) => (
               <TitleCard
                 key={id}
                 node={graph.nodes[id]}
                 teams={teams}
-                edgeColor={colors.get(id)}
+                style={{ gridColumn: `${col} / span 2` }}
                 ref={(el) => {
                   if (el) cards.current.set(id, el);
                   else cards.current.delete(id);
@@ -153,17 +150,16 @@ function TitleTree({ graph, teams }: { graph: TitleGraph; teams: Map<TeamId, Tea
   );
 }
 
-function TitleCard({ node, teams, edgeColor, ref }: {
+function TitleCard({ node, teams, style, ref }: {
   node: TitleNode;
   teams: Map<TeamId, Team>;
-  /** Color de las líneas que salen hacia abajo de esta tarjeta (si tiene títulos debajo). */
-  edgeColor: number | undefined;
+  style: CSSProperties;
   ref: (el: HTMLElement | null) => void;
 }) {
   const s = node.state;
   const name = (id: TeamId) => teams.get(id)?.shortName ?? id;
   return (
-    <article ref={ref} className={`title-card state-${s.kind} ${edgeColor !== undefined ? `edge-${edgeColor}` : ''}`}>
+    <article ref={ref} className={`title-card state-${s.kind}`} style={style}>
       <header>
         <TrophyIcon kind={node.kind} muted={s.kind === 'future'} />
         <div>
