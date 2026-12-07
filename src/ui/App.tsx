@@ -42,6 +42,9 @@ export function App() {
       <header className="header">
         <div className="header-inner">
           <h1>
+            <span className="ball" aria-hidden="true">
+              ⚽
+            </span>
             Simulador <span>Liga Profesional</span>
           </h1>
           <nav className="tabs" aria-label="Secciones">
