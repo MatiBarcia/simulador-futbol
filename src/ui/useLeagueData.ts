@@ -29,7 +29,8 @@ export type LeagueData =
 const POLL_MS = 30_000;
 
 async function getJson(path: string): Promise<unknown> {
-  const res = await fetch(`${import.meta.env.BASE_URL}data/${path}`);
+  // no-cache: siempre se pregunta al servidor (si no cambió, responde 304 sin mandar nada), así nunca queda una copia vieja.
+  const res = await fetch(`${import.meta.env.BASE_URL}data/${path}`, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`${res.status} al cargar ${path}`);
   return res.json();
 }

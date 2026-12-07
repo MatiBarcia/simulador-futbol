@@ -10,8 +10,8 @@ export function usePrecomputed(seasons: SeasonData[], cups: SeasonData[]): { pre
   const [loaded, setLoaded] = useState<{ data?: PrecomputedSimulation; checked: boolean }>({ checked: false });
   useEffect(() => {
     let cancelled = false;
-    // Con la versión en la URL, una copia vieja guardada en el navegador (de otro formato) no tapa a la nueva.
-    fetch(`${import.meta.env.BASE_URL}data/lpf/simulation.json?v=${PRECOMPUTED_VERSION}`)
+    // no-cache: siempre se pregunta al servidor, así una copia vieja guardada en el navegador nunca tapa a la publicada.
+    fetch(`${import.meta.env.BASE_URL}data/lpf/simulation.json`, { cache: 'no-cache' })
       .then((res) => (res.ok ? (res.json() as Promise<PrecomputedSimulation>) : undefined))
       .catch(() => undefined)
       .then((data) => {
