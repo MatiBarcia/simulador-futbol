@@ -10,7 +10,8 @@ export function usePrecomputed(seasons: SeasonData[], cups: SeasonData[]): { pre
   const [loaded, setLoaded] = useState<{ data?: PrecomputedSimulation; checked: boolean }>({ checked: false });
   useEffect(() => {
     let cancelled = false;
-    fetch(`${import.meta.env.BASE_URL}data/lpf/simulation.json`)
+    // Con la versión en la URL, una copia vieja guardada en el navegador (de otro formato) no tapa a la nueva.
+    fetch(`${import.meta.env.BASE_URL}data/lpf/simulation.json?v=${PRECOMPUTED_VERSION}`)
       .then((res) => (res.ok ? (res.json() as Promise<PrecomputedSimulation>) : undefined))
       .catch(() => undefined)
       .then((data) => {
