@@ -98,9 +98,15 @@ body {
 }
 
 .header h1 .ball {
-  display: inline-block;
-  font-size: 20px;
-  opacity: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #e2e8f0);
+  box-shadow: 0 0 0 2px var(--celeste), 0 2px 8px rgb(0 0 0 / 0.35);
+  font: 24px/1 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
   animation: ball-roll 6s ease-in-out infinite;
 }
 
