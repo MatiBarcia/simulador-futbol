@@ -408,7 +408,12 @@ function simulatePlayoffs(zones: ZoneTable[], real: Match[], sampler: ScoreSampl
     const neutral = round.phase === 'final';
     const home = better(t1, t2);
     const away = home === t1 ? t2 : t1;
-    played.push({ ...knockout(home, away, neutral, sampler, rng), phase: round.phase });
+    const simulated = { ...knockout(home, away, neutral, sampler, rng), phase: round.phase };
+    // Si el partido ya está en el fixture (sin jugar), el simulado lo reemplaza: si no, la llave seguiría
+    // tomando el real sin resultado y nunca terminaría.
+    const pending = slot.match ? played.indexOf(slot.match) : -1;
+    if (pending >= 0) played[pending] = simulated;
+    else played.push(simulated);
   }
 }
 

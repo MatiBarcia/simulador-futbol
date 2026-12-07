@@ -4,6 +4,7 @@ import { buildLeagueView } from '../src/engine/league.ts';
 import { expectedGoals, fitRatings, outcomeProbabilities, scoreGrid } from '../src/engine/model.ts';
 import { applyFixed, simulate, type FixedResults } from '../src/engine/simulate.ts';
 import { inferRounds } from '../src/engine/rounds.ts';
+import { buildBracket } from '../src/engine/bracket.ts';
 import { analyzeGoal, conditionalProbability, resultFor } from '../src/engine/analysis.ts';
 import { hydrateAnalysis, precompute, simulationInputHash, type PrecomputedSimulation } from '../src/engine/precomputed.ts';
 import { fixtureProvider } from './helpers.ts';
@@ -103,6 +104,21 @@ describe('simulate', () => {
         if (!row.unresolvedTie) expect(odds.positions[row.position - 1]).toBe(1);
       }
     }
+  });
+
+  it('termina aunque un partido de la llave esté en el fixture sin jugar', async () => {
+    const seasons = await loadSeasons();
+    const cups = await loadCups();
+    const current = seasons[2];
+    const pending = current.matches.filter((m) => m.phase === 'regular' && m.status !== 'finished');
+    const fixed: FixedResults = Object.fromEntries(pending.map((m) => [m.id, { home: 1, away: 0 }]));
+    const view = buildLeagueView(seasons.map((s) => (s.season === 2026 ? { ...s, matches: applyFixed(s.matches, fixed) } : s)), 2026);
+    // Un octavo de final ya programado (como lo carga ESPN antes de jugarse).
+    const [home, away] = buildBracket(view.zones.clausura, [])[0].slots[0].teams as [string, string];
+    const scheduled = { ...pending[0], id: 'octavo-programado', phase: 'round-of-16' as const, homeId: home, awayId: away, status: 'scheduled' as const, homeGoals: undefined, awayGoals: undefined };
+    const withScheduled = seasons.map((s) => (s.season === 2026 ? { ...s, matches: [...s.matches, scheduled] } : s));
+    const result = simulate({ seasons: withScheduled, cups, season: 2026, fixed, iterations: 20, seed: 3 });
+    expect(sum(result.teams.map((t) => t.champion))).toBeCloseTo(1, 10);
   });
 });
 
