@@ -96,8 +96,23 @@ export class EspnProvider implements DataProvider {
   }
 }
 
+/** Cortes de red o errores pasajeros de ESPN (5xx, 429): se reintenta con espera creciente. */
+async function fetchWithRetry(url: string, attempts = 4): Promise<Response> {
+  for (let i = 1; ; i++) {
+    try {
+      const res = await fetch(url);
+      if ((res.status >= 500 || res.status === 429) && i < attempts) throw new Error(`ESPN: ${res.status}`);
+      return res;
+    } catch (err) {
+      if (i >= attempts) throw err;
+      console.warn(`ESPN: falló ${url} (${(err as Error).message}), reintento ${i}/${attempts - 1}`);
+      await new Promise((r) => setTimeout(r, 1000 * 2 ** (i - 1)));
+    }
+  }
+}
+
 async function defaultFetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+  const res = await fetchWithRetry(url);
   if (!res.ok) throw new Error(`ESPN: ${res.status} en ${url}`);
   const json = (await res.json()) as T & { code?: number; message?: string };
   if (json.code && json.message) throw new Error(`ESPN: ${json.code} ${json.message} en ${url}`);
