@@ -5,19 +5,13 @@ import { buildLeagueView } from '../engine/league.ts';
 import { DEFAULT_FIT, fitRatings } from '../engine/model.ts';
 import { hydrateAnalysis } from '../engine/precomputed.ts';
 import { applyFixed, currentTournament, type FixedResults } from '../engine/simulate.ts';
-import { goalOptions } from './simulator/labels.ts';
+import { goalOptions, type SimSectionId } from './simulator/labels.ts';
 import { OddsRanking, type RankingId, type RankingOption } from './simulator/OddsRanking.tsx';
 import { PlayMatches, type Draft } from './simulator/PlayMatches.tsx';
 import { TeamGoal, type GoalSource } from './simulator/TeamGoal.tsx';
 import { Loading } from './Loading.tsx';
 import { usePrecomputed } from './usePrecomputed.ts';
 
-const SECTIONS = [
-  { id: 'goal', label: '¿Qué necesita mi equipo?' },
-  { id: 'odds', label: 'Probabilidades' },
-  { id: 'play', label: 'Jugá los partidos' },
-] as const;
-type SectionId = (typeof SECTIONS)[number]['id'];
 
 // Preferencias de cada visitante (equipo elegido, resultados cargados): solo en su navegador.
 function useStored<T>(key: string, initial: T): [T, (v: T | ((prev: T) => T)) => void] {
@@ -44,15 +38,17 @@ interface Props {
   cups: SeasonData[];
   current: number;
   teams: Map<TeamId, Team>;
+  /** Qué parte del simulador se ve: se elige desde el menú. */
+  section: SimSectionId;
+  onSection: (s: SimSectionId) => void;
 }
 
-export function Simulator({ seasons, cups, current, teams }: Props) {
+export function Simulator({ seasons, cups, current, teams, section, onSection: setSection }: Props) {
   const season = seasons.find((s) => s.season === current)!;
   const tournamentId = currentTournament(season);
   const tournamentName = season.tournaments.find((t) => t.id === tournamentId)?.name ?? '';
   const goals = goalOptions(current, tournamentName);
 
-  const [section, setSection] = useState<SectionId>('goal');
   const [teamId, setTeamId] = useStored<TeamId | undefined>('simulador:equipo', undefined);
   const [storedGoal, setGoal] = useStored<Goal>('simulador:objetivo', 'libertadores');
   // Un objetivo guardado que ya no existe (por ejemplo, de una versión anterior de la página) vuelve al de por defecto.
@@ -116,7 +112,7 @@ export function Simulator({ seasons, cups, current, teams }: Props) {
         <h3>Simulador</h3>
         <p>
           En la nube jugamos {cloud ? cloud.iterations.toLocaleString('es-AR') : '200.000'} veces lo que falta de la temporada — los{' '}
-          {pending.length} partidos del {tournamentName.replace('Torneo ', '')}, los playoffs, la Copa Argentina y las finales de la
+          {pending.length} partidos que faltan de la fase regular, los playoffs del {tournamentName.replace('Torneo ', '')}, la Copa Argentina y las finales de la
           Libertadores y la Sudamericana — y contamos qué pasa en cada caso. Se recalcula cuando hay resultados nuevos.
         </p>
         {cloud && (
@@ -125,15 +121,6 @@ export function Simulator({ seasons, cups, current, teams }: Props) {
             {!upToDate && ' · hay resultados más nuevos, se actualiza en unos minutos'}
           </div>
         )}
-      </div>
-
-      <div className="sim-tabs" role="tablist">
-        {SECTIONS.map((s) => (
-          <button key={s.id} role="tab" aria-selected={s.id === section} onClick={() => setSection(s.id)}>
-            {s.label}
-            {s.id === 'play' && fixedCount > 0 && <span className="badge">{fixedCount}</span>}
-          </button>
-        ))}
       </div>
 
       {fixedCount > 0 && section !== 'play' && (

@@ -1,12 +1,12 @@
 // Llave de playoffs del Apertura/Clausura: partidos reales donde los hay, y el resto proyectado desde la tabla.
 import type { Match, Phase, TeamId } from '../domain/types.ts';
-import { PLAYOFF_BRACKET_R16, type Seed } from '../rules/lpf.ts';
+import type { Seed } from '../rules/lpf.ts';
 import type { ZoneTable } from './league.ts';
 
 export interface BracketSlot {
   /** Equipos en el orden en que se dibujan (arriba / abajo). Sin definir = depende de un partido anterior. */
   teams: [TeamId | undefined, TeamId | undefined];
-  /** Posición de la fase de zonas (solo en octavos): "1A", "8B". */
+  /** Posición en la fase regular (solo en octavos): "1A", "8B", o "1", "16" con una sola tabla. */
   seeds?: [string, string];
   match?: Match;
   winner?: TeamId;
@@ -40,7 +40,7 @@ export function goalsOf(m: Match, teamId: TeamId): { goals?: number; penalties?:
  * las rondas siguientes, de los ganadores. Si un partido real no coincide con la proyección (ej. un desempate por
  * fair play que no podemos calcular), manda el partido real.
  */
-export function buildBracket(zones: ZoneTable[], playoffMatches: Match[]): BracketRound[] {
+export function buildBracket(zones: ZoneTable[], playoffMatches: Match[], bracket: [Seed, Seed][]): BracketRound[] {
   const seedTeam = ([group, pos]: Seed) => {
     const zone = zones.find((z) => z.group === group);
     return zone?.rows.filter((r) => zone.playoffs.has(r.teamId))[pos - 1]?.teamId;
@@ -54,7 +54,7 @@ export function buildBracket(zones: ZoneTable[], playoffMatches: Match[]): Brack
     const unused = [...byPhase(phase)];
     const slots: BracketSlot[] = previous
       ? pairs(previous).map(([a, b]) => ({ teams: [a.winner, b.winner] }))
-      : PLAYOFF_BRACKET_R16.map(([s1, s2]) => ({ teams: [seedTeam(s1), seedTeam(s2)], seeds: [s1[1] + s1[0], s2[1] + s2[0]] }));
+      : bracket.map(([s1, s2]) => ({ teams: [seedTeam(s1), seedTeam(s2)], seeds: [s1[1] + s1[0], s2[1] + s2[0]] }));
 
     // Primero, los partidos que coinciden con lo esperado.
     for (const slot of slots) {

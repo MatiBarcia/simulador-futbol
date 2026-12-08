@@ -1,4 +1,4 @@
-// Reglas de la Liga Profesional que cambian por temporada. Ver docs/REGLAS-2026.md.
+// Reglas de la Liga Profesional que cambian por temporada. Ver docs/REGLAS-2026.md y docs/REGLAS-2027.md.
 import type { Match, TeamId } from '../domain/types.ts';
 
 export interface PromediosRules {
@@ -50,7 +50,29 @@ const KNOWN_TITLES: Record<number, Partial<Record<KnownTitleId, KnownTitle>>> = 
 
 export const knownTitle = (year: number, id: KnownTitleId): KnownTitle | undefined => KNOWN_TITLES[year]?.[id];
 
-/** Una posición de la fase de zonas: [zona, puesto]. */
+export interface Promoted {
+  /** Ascendidos ya confirmados. */
+  teams: TeamId[];
+  /** Ascensos que todavía se definen: cómo mostrarlos mientras tanto. */
+  pending: { id: TeamId; name: string; shortName: string }[];
+}
+
+/**
+ * Ascendidos de la Primera Nacional, por la temporada en que juegan en Primera. No vienen en los datos de la LPF de ESPN:
+ * se cargan a mano hasta que ESPN publica el fixture de esa temporada.
+ */
+const PROMOTED: Record<number, Promoted> = {
+  2027: {
+    // Godoy Cruz: campeón de la Primera Nacional 2026 (3-1 a Tristán Suárez, 15/11/2026).
+    teams: ['godoy-cruz'],
+    // El segundo ascenso sale de la final del Reducido (ida y vuelta, mediados de diciembre de 2026).
+    pending: [{ id: 'reducido-2026', name: 'Colón o Deportivo Madryn', shortName: 'Colón / Madryn' }],
+  },
+};
+
+export const promotedFor = (season: number): Promoted => PROMOTED[season] ?? { teams: [], pending: [] };
+
+/** Una posición de la fase regular: [zona, puesto]. Sin zonas, la zona es ''. */
 export type Seed = [group: string, position: number];
 
 /**
@@ -68,12 +90,23 @@ export const PLAYOFF_BRACKET_R16: [Seed, Seed][] = [
   [['B', 3], ['A', 6]], // P6
 ];
 
+/**
+ * Octavos desde 2027, con una sola tabla de 30 (docs/REGLAS-2027.md). El reglamento todavía no se publicó: suponemos el
+ * cuadro habitual 1-16, 8-9, 4-13, 5-12 / 2-15, 7-10, 3-14, 6-11, así 1° y 2° solo se pueden cruzar en la final.
+ */
+export const PLAYOFF_BRACKET_R16_SINGLE_TABLE: [Seed, Seed][] = [
+  [1, 16], [8, 9], [4, 13], [5, 12], [2, 15], [7, 10], [3, 14], [6, 11],
+].map(([a, b]): [Seed, Seed] => [['', a], ['', b]]);
+
 export interface SeasonRules {
   /** Torneos cuya fase regular forma la Tabla General (anual). */
   annualTournaments: string[];
-  /** Torneos con zonas y playoffs, en orden. */
+  /** Torneos con fase regular (en zonas o en una sola tabla) y playoffs, en orden. */
   zoneTournaments: string[];
+  /** Cuántos de cada zona (o de la tabla única) entran a los playoffs. */
   playoffSpotsPerZone: number;
+  /** Cruces de octavos, en el orden en que se dibuja la llave. */
+  playoffBracket: [Seed, Seed][];
   /** En el Clausura, los equipos en zona de descenso no juegan los playoffs (art. 14.1.2). */
   relegatedSkipPlayoffs: string[];
   relegation: { byPromedio: number; byAnnualTable: number };
@@ -85,7 +118,20 @@ export function seasonRules(season: number): SeasonRules {
       annualTournaments: ['copa-de-la-liga', 'liga'],
       zoneTournaments: ['copa-de-la-liga'],
       playoffSpotsPerZone: 4,
+      playoffBracket: PLAYOFF_BRACKET_R16,
       relegatedSkipPlayoffs: [],
+      relegation: { byPromedio: 1, byAnnualTable: 1 },
+    };
+  }
+  if (season >= 2027) {
+    // Sin zonas: Apertura (fechas 1–15) y Clausura (16–30), cada uno con su tabla desde cero y playoffs con los 16 mejores.
+    // ⚠️ Según lo aprobado por la Liga (oct. 2026). Revisar con el reglamento 2027 cuando salga: docs/REGLAS-2027.md.
+    return {
+      annualTournaments: ['apertura', 'clausura'],
+      zoneTournaments: ['apertura', 'clausura'],
+      playoffSpotsPerZone: 16,
+      playoffBracket: PLAYOFF_BRACKET_R16_SINGLE_TABLE,
+      relegatedSkipPlayoffs: ['clausura'],
       relegation: { byPromedio: 1, byAnnualTable: 1 },
     };
   }
@@ -93,6 +139,7 @@ export function seasonRules(season: number): SeasonRules {
     annualTournaments: ['apertura', 'clausura'],
     zoneTournaments: ['apertura', 'clausura'],
     playoffSpotsPerZone: 8,
+    playoffBracket: PLAYOFF_BRACKET_R16,
     relegatedSkipPlayoffs: ['clausura'],
     relegation: { byPromedio: 1, byAnnualTable: 1 },
   };

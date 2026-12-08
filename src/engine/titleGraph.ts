@@ -3,6 +3,7 @@
 import type { Match, SeasonData, TeamId } from '../domain/types.ts';
 import { knownTitle, seasonRules } from '../rules/lpf.ts';
 import { matchWinner } from './bracket.ts';
+import { regularPhaseOver } from './league.ts';
 import type { Objective, TeamOdds } from './simulate.ts';
 import { computeStandings } from './standings.ts';
 
@@ -147,7 +148,8 @@ function titleState(input: TitleGraphInput, kind: TitleKind, year: number): Titl
       return { kind: 'future' };
     }
     case 'liga': {
-      if (season && year < current) return { kind: 'decided', champion: leagueChampion(season) };
+      // Se define al terminar la fase regular del Clausura, aunque falten los playoffs.
+      if (season && (year < current || regularPhaseOver(season))) return { kind: 'decided', champion: leagueChampion(season) };
       if (year === current) return { kind: 'open', odds: odds('leagueChampion') };
       return { kind: 'future' };
     }

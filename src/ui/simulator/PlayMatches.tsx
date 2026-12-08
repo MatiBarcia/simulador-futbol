@@ -28,14 +28,22 @@ export function PlayMatches({ pending, draft, onChange, onClearAll, ratings, tea
   const chosen = Object.keys(draft).length;
   const zones = tournamentId ? view.zones[tournamentId] : undefined;
   const relegated = new Set([...view.relegated.byPromedio, ...view.relegated.byAnnualTable]);
-  const rounds = new Map<number, Match[]>();
-  for (const m of pending) rounds.set(m.round ?? 0, [...(rounds.get(m.round ?? 0) ?? []), m]);
+  // Por torneo y fecha: si ya está cargado el fixture del Clausura, su fecha 1 no se mezcla con la del Apertura.
+  const rounds = new Map<string, Match[]>();
+  for (const m of pending) {
+    const key = `${m.tournamentId}:${m.round ?? 0}`;
+    rounds.set(key, [...(rounds.get(key) ?? []), m]);
+  }
+  const severalTournaments = new Set(pending.map((m) => m.tournamentId)).size > 1;
+  const roundTitle = ([first]: Match[]) =>
+    `${severalTournaments ? `${first.tournamentId.charAt(0).toUpperCase()}${first.tournamentId.slice(1)} · ` : ''}Fecha ${first.round ?? 0}`;
+  const firstDate = (matches: Match[]) => matches.reduce((min, m) => (m.date < min ? m.date : min), matches[0].date);
 
   return (
     <>
       <div className="play-toolbar">
         <p className="note">
-          Elegí quién gana cada partido (o cargá el resultado exacto) y mirá abajo cómo quedarían las zonas, la tabla anual y los promedios.
+          Elegí quién gana cada partido (o cargá el resultado exacto) y mirá abajo cómo quedarían las posiciones, la tabla anual y los promedios.
           En cada botón, la chance de ese resultado según el modelo.
         </p>
         {chosen > 0 && (
@@ -44,9 +52,9 @@ export function PlayMatches({ pending, draft, onChange, onClearAll, ratings, tea
           </button>
         )}
       </div>
-      {[...rounds].sort((a, b) => a[0] - b[0]).map(([round, matches]) => (
-        <div key={round}>
-          <h4 className="round-title">Fecha {round}</h4>
+      {[...rounds].sort((a, b) => firstDate(a[1]).localeCompare(firstDate(b[1]))).map(([key, matches]) => (
+        <div key={key}>
+          <h4 className="round-title">{roundTitle(matches)}</h4>
           <ul className="play-list">
             {matches.map((m) => (
               <PlayMatch key={m.id} match={m} result={draft[m.id]} onChange={(r) => onChange(m.id, r)} ratings={ratings} teams={teams} />
@@ -56,7 +64,7 @@ export function PlayMatches({ pending, draft, onChange, onClearAll, ratings, tea
       ))}
       {zones && (
         <>
-          <h4 className="goal-heading">Así quedarían las zonas</h4>
+          <h4 className="goal-heading">Así quedarían las posiciones</h4>
           <ZoneTables zones={zones} teams={teams} relegated={tournamentId === 'clausura' ? relegated : new Set()} />
         </>
       )}

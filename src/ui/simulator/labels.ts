@@ -74,3 +74,11 @@ export const pct = (p: number) => {
   if (p > 0.995) return '>99%';
   return `${Math.round(p * 100)}%`;
 };
+
+/** Las partes del simulador (se eligen desde el menú). */
+export const SIM_SECTIONS = [
+  { id: 'goal', label: '¿Qué necesita mi equipo?' },
+  { id: 'odds', label: 'Probabilidades' },
+  { id: 'play', label: 'Jugá los partidos' },
+] as const;
+export type SimSectionId = (typeof SIM_SECTIONS)[number]['id'];

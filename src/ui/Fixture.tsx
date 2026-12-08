@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Match, SeasonData, Team, TeamId } from '../domain/types.ts';
 import { buildBracket } from '../engine/bracket.ts';
 import type { LeagueView } from '../engine/league.ts';
+import { seasonRules } from '../rules/lpf.ts';
 import { Bracket } from './Bracket.tsx';
 import { dateFormat } from './format.ts';
 import { TeamCell } from './TeamCell.tsx';
@@ -31,11 +32,10 @@ function stagesOf(matches: Match[], hasPlayoffs: boolean): Stage[] {
 const defaultStage = (stages: Stage[]) =>
   (stages.find((s) => s.key !== PLAYOFFS && s.matches.some((m) => m.status !== 'finished')) ?? stages.at(-1))?.key;
 
-export function Fixture({ season, view, teams }: { season: SeasonData; view: LeagueView; teams: Map<TeamId, Team> }) {
-  const tournaments = season.tournaments.filter((t) => season.matches.some((m) => m.tournamentId === t.id));
-  const [tournamentId, setTournamentId] = useState(tournaments.at(-1)?.id);
+/** Fixture de un torneo (se elige desde el menú), fecha por fecha. */
+export function Fixture({ season, tournamentId, view, teams }: { season: SeasonData; tournamentId: string; view: LeagueView; teams: Map<TeamId, Team> }) {
   const tournamentMatches = season.matches.filter((m) => m.tournamentId === tournamentId);
-  const zones = tournamentId ? view.zones[tournamentId] : undefined;
+  const zones = view.zones[tournamentId];
   const stages = stagesOf(tournamentMatches, zones !== undefined);
   const [picked, setPicked] = useState<string | undefined>();
   const stageKey = stages.some((s) => s.key === picked) ? picked : defaultStage(stages);
@@ -43,23 +43,6 @@ export function Fixture({ season, view, teams }: { season: SeasonData; view: Lea
 
   return (
     <section className="card">
-      <div className="toolbar">
-        <div className="segmented" role="tablist">
-          {tournaments.map((t) => (
-            <button
-              key={t.id}
-              role="tab"
-              aria-selected={t.id === tournamentId}
-              onClick={() => {
-                setTournamentId(t.id);
-                setPicked(undefined);
-              }}
-            >
-              {t.name}
-            </button>
-          ))}
-        </div>
-      </div>
       <div className="rounds" role="tablist" aria-label="Fecha">
         {stages.map((s) => (
           <button key={s.key} role="tab" aria-selected={s.key === stageKey} onClick={() => setPicked(s.key)}>
@@ -71,9 +54,9 @@ export function Fixture({ season, view, teams }: { season: SeasonData; view: Lea
         <>
           <h3>Playoffs</h3>
           {stage.matches.length === 0 && (
-            <p className="note">Todavía no empezaron: así quedarían los cruces si la fase de zonas terminara hoy.</p>
+            <p className="note">Todavía no empezaron: así quedarían los cruces si la fase regular terminara hoy.</p>
           )}
-          <Bracket rounds={buildBracket(zones, stage.matches)} teams={teams} />
+          <Bracket rounds={buildBracket(zones, stage.matches, seasonRules(season.season).playoffBracket)} teams={teams} />
         </>
       )}
       {stage && stage.key !== PLAYOFFS && (

@@ -1,24 +1,31 @@
 // Baja las temporadas con un DataProvider y escribe public/data/<competencia>/<año>.json.
-// Uso: npm run ingest -- [años...]   (por defecto, las 3 temporadas de los promedios del año actual)
+// Uso: npm run ingest -- [años...]   (por defecto, las 3 temporadas de los promedios de la temporada actual)
+// La temporada actual es la del año en curso, salvo que ESPN todavía no tenga ni un partido (ej. en enero, antes de que
+// salga el fixture): ahí sigue siendo la del año anterior, así la página no queda vacía.
 // Las copas (Copa Argentina, Libertadores, Sudamericana) se bajan solo para la temporada actual.
 // Un archivo que no cambió no se reescribe (conserva su generatedAt), así git no ve cambios de más.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { EspnProvider } from '../src/adapters/espn/EspnProvider.ts';
 import { seasonDataSchema } from '../src/domain/schema.ts';
+import type { ProviderSeason } from '../src/adapters/DataProvider.ts';
 import { CUP_COMPETITIONS, type CompetitionId, type SeasonData } from '../src/domain/types.ts';
 import { fnv1a } from '../src/engine/hash.ts';
 import { inferRounds } from '../src/engine/rounds.ts';
 
 const DATA_DIR = new URL('../public/data/', import.meta.url);
-const currentYear = new Date().getFullYear();
+const provider = new EspnProvider();
+const thisYear = new Date().getFullYear();
+const thisYearData = await provider.getSeason('lpf', thisYear);
+const currentYear = thisYearData.matches.length > 0 ? thisYear : thisYear - 1;
+if (currentYear !== thisYear) console.log(`ESPN todavía no tiene partidos de ${thisYear}: la temporada actual sigue siendo ${currentYear}.`);
 const seasons = process.argv.slice(2).map(Number);
 if (seasons.length === 0) seasons.push(currentYear - 2, currentYear - 1, currentYear);
 
-const provider = new EspnProvider();
 const contents: string[] = [];
 
 async function ingest(competition: CompetitionId, season: number) {
-  const raw = await provider.getSeason(competition, season);
+  const raw: ProviderSeason =
+    competition === 'lpf' && season === thisYear ? thisYearData : await provider.getSeason(competition, season);
   const data: SeasonData = seasonDataSchema.parse({
     competition,
     season,

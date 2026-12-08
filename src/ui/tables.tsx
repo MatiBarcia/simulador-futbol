@@ -26,7 +26,7 @@ export function ZoneTables({ zones, teams, relegated }: { zones: ZoneTable[]; te
       <div className="zones">
         {zones.map((zone) => (
           <section key={zone.group} className="card">
-            <h3>Zona {zone.group}</h3>
+            <h3>{zone.group ? `Zona ${zone.group}` : 'Tabla de posiciones'}</h3>
             <table className="standings">
               <thead>
                 <tr>
@@ -70,7 +70,7 @@ export function ZoneTables({ zones, teams, relegated }: { zones: ZoneTable[]; te
       </div>
       <Legend
         items={[
-          ['is-playoffs', 'Playoffs (8 por zona)'],
+          ['is-playoffs', zones.length > 1 ? `Playoffs (${zones[0].playoffs.size} por zona)` : `Playoffs (los ${zones[0]?.playoffs.size} mejores)`],
           ['is-relegated', 'En zona de descenso: no juega los playoffs del Clausura (art. 14.1.2)'],
         ]}
       />
@@ -96,7 +96,7 @@ export function AnnualTable({ view, teams }: { view: LeagueView; teams: TeamsByI
   return (
     <section className="card">
       <h3>Tabla anual {view.season}</h3>
-      <p className="note">Suma la fase de zonas del Apertura y el Clausura. Los playoffs no cuentan.</p>
+      <p className="note">Suma la fase regular del Apertura y el Clausura. Los playoffs no cuentan.</p>
       <table className="standings">
         <thead>
           <tr>

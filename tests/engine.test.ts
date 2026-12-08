@@ -6,7 +6,7 @@ import { buildBracket } from '../src/engine/bracket.ts';
 import { buildLeagueView } from '../src/engine/league.ts';
 import { computePromedios, truncate } from '../src/engine/promedios.ts';
 import { computeStandings } from '../src/engine/standings.ts';
-import { promediosRules } from '../src/rules/lpf.ts';
+import { PLAYOFF_BRACKET_R16, promediosRules } from '../src/rules/lpf.ts';
 import { fixtureProvider, readFixture } from './helpers.ts';
 
 const match = (homeId: string, awayId: string, homeGoals: number, awayGoals: number, date = '2026-01-01'): Match => ({
@@ -107,7 +107,7 @@ describe('buildBracket', () => {
     );
     const view = buildLeagueView(seasons, 2026);
     const playoffs = seasons[2].matches.filter((m) => m.tournamentId === 'apertura' && m.phase !== 'regular');
-    const bracket = buildBracket(view.zones.apertura, playoffs);
+    const bracket = buildBracket(view.zones.apertura, playoffs, PLAYOFF_BRACKET_R16);
 
     expect(bracket.map((r) => r.slots.length)).toEqual([8, 4, 2, 1]);
     // Todos los octavos reales coinciden con la proyección desde la tabla (1°A-8°B, ...).
@@ -131,7 +131,7 @@ describe('buildBracket', () => {
       }),
     );
     const view = buildLeagueView(seasons, 2026);
-    const bracket = buildBracket(view.zones.clausura, []);
+    const bracket = buildBracket(view.zones.clausura, [], PLAYOFF_BRACKET_R16);
     const [zoneA, zoneB] = view.zones.clausura;
     const first = (z: typeof zoneA) => z.rows.find((r) => z.playoffs.has(r.teamId))!.teamId;
     expect(bracket[0].slots[0].seeds).toEqual(['1A', '8B']);

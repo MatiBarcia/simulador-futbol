@@ -1,7 +1,7 @@
 // Monte Carlo del resto de la temporada: completa los partidos que faltan (o usa los resultados que fijó el usuario),
 // define descensos, playoffs, campeones y cupos a copas, y guarda cada escenario para poder analizarlo después.
 import type { Match, Phase, SeasonData, TeamId } from '../domain/types.ts';
-import { knownTitle, promediosRules, qualificationRules, seasonRules } from '../rules/lpf.ts';
+import { knownTitle, promediosRules, qualificationRules, seasonRules, type Seed } from '../rules/lpf.ts';
 import { buildBracket, matchWinner } from './bracket.ts';
 import { completeCup, cupProgress } from './cups.ts';
 import type { ZoneTable } from './league.ts';
@@ -102,10 +102,15 @@ export function applyFixed(matches: Match[], fixed: FixedResults): Match[] {
   });
 }
 
-/** El torneo que se está jugando: el último torneo con zonas que tiene partidos. */
+/**
+ * El torneo que se está jugando: el primero (con partidos) cuya final todavía no se jugó. Si ya se jugaron todas, el último.
+ * No alcanza con "el último que tiene partidos": ESPN puede cargar el fixture del Clausura antes de que termine el Apertura.
+ */
 export function currentTournament(season: SeasonData): string | undefined {
   const rules = seasonRules(season.season);
-  return rules.zoneTournaments.filter((t) => season.matches.some((m) => m.tournamentId === t)).at(-1);
+  const withMatches = rules.zoneTournaments.filter((t) => season.matches.some((m) => m.tournamentId === t));
+  const decided = (t: string) => season.matches.some((m) => m.tournamentId === t && m.phase === 'final' && matchWinner(m) !== undefined);
+  return withMatches.find((t) => !decided(t)) ?? withMatches.at(-1);
 }
 
 /** Un equipo sin datos en el modelo: cuenta como promedio. */
@@ -249,7 +254,7 @@ export function createSimulation(input: Omit<SimulationInput, 'iterations'>): { 
           if (zone.playoffs.has(r.teamId)) objective(r.teamId, 'playoffs');
         });
       }
-      const finalists = simulatePlayoffs(zones, realPlayoffs, sampler, rng);
+      const finalists = simulatePlayoffs(zones, realPlayoffs, rules.playoffBracket, sampler, rng);
       const champion = finalists?.champion;
       if (champion) {
         objective(champion, 'champion');
@@ -386,7 +391,7 @@ export function mergeResults(a: SimulationResult, b: SimulationResult): Simulati
 }
 
 /** Juega lo que falta de la llave. Los partidos reales mandan; el resto se simula de a uno. */
-function simulatePlayoffs(zones: ZoneTable[], real: Match[], sampler: ScoreSampler, rng: () => number): Finalists | undefined {
+function simulatePlayoffs(zones: ZoneTable[], real: Match[], bracket: [Seed, Seed][], sampler: ScoreSampler, rng: () => number): Finalists | undefined {
   const rank = new Map<TeamId, RankedRow>();
   for (const z of zones) for (const r of z.rows) rank.set(r.teamId, r);
   // Mejor ubicado = mejor posición en su zona; si es la misma, puntos, diferencia y goles (art. 11).
@@ -398,7 +403,7 @@ function simulatePlayoffs(zones: ZoneTable[], real: Match[], sampler: ScoreSampl
   };
   const played = [...real];
   for (;;) {
-    const rounds = buildBracket(zones, played);
+    const rounds = buildBracket(zones, played, bracket);
     const final = rounds.at(-1)!.slots[0];
     if (final.winner) return { champion: final.winner, runnerUp: final.teams[0] === final.winner ? final.teams[1]! : final.teams[0]! };
     const round = rounds.find((r) => r.slots.some((s) => !s.winner && s.teams[0] && s.teams[1]));
