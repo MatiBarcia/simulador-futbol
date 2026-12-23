@@ -68,8 +68,8 @@ export const TITLE_RULES: Record<TitleKind, string> = {
   trofeo: 'Campeón del Apertura vs. campeón del Clausura',
   copaArgentina: '64 equipos de todas las categorías, eliminación directa',
   liga: '1° de la tabla anual',
-  apertura: 'Zonas y playoffs',
-  clausura: 'Zonas y playoffs',
+  apertura: 'Fase regular y playoffs',
+  clausura: 'Fase regular y playoffs',
 };
 
 const id = (kind: TitleKind, year: number) => `${kind}-${year}`;

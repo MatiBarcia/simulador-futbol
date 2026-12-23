@@ -4,7 +4,7 @@
 // salga el fixture): ahí sigue siendo la del año anterior, así la página no queda vacía.
 // Si ya salió el fixture de la temporada que viene, también se baja (`next` en index.json). Lo que ESPN todavía no tenga se
 // completa con el fixture oficial de la AFA (data/fixtures/lpf-<año>.json).
-// Las copas (Copa Argentina, Libertadores, Sudamericana) se bajan solo para la temporada actual.
+// Las copas (Copa Argentina, Libertadores, Sudamericana) se bajan para la temporada actual y la que viene, si ya hay fixture.
 // Un archivo que no cambió no se reescribe (conserva su generatedAt), así git no ve cambios de más.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { TOURNAMENT_NAMES } from '../src/adapters/espn/mapping.ts';
@@ -69,6 +69,8 @@ async function ingest(competition: CompetitionId, season: number) {
 
 for (const season of seasons) await ingest('lpf', season);
 for (const cup of CUP_COMPETITIONS) await ingest(cup, currentYear);
+// Las de la temporada que viene, para poder simularla (pueden estar vacías todavía).
+if (next) for (const cup of CUP_COMPETITIONS) await ingest(cup, next);
 
 const index = {
   seasons: [currentYear - 2, currentYear - 1, currentYear],

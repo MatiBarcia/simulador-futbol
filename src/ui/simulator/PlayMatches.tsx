@@ -1,10 +1,11 @@
+import { useState } from 'react';
 import type { Match, Team, TeamId } from '../../domain/types.ts';
 import type { LeagueView } from '../../engine/league.ts';
 import { expectedGoals, outcomeProbabilities, scoreGrid, type Ratings } from '../../engine/model.ts';
 import { matchDate, smallLogo } from '../format.ts';
 import { promediosRules } from '../../rules/lpf.ts';
 import { AnnualTable, PromediosTable, ZoneTables } from '../tables.tsx';
-import { pct } from './labels.ts';
+import { competitionName, pct } from './labels.ts';
 
 /** Lo que el usuario va cargando: un partido cuenta como fijado recién cuando tiene los dos goles. */
 export type Draft = Record<string, { home?: number; away?: number }>;
@@ -26,7 +27,6 @@ const QUICK = { home: { home: 1, away: 0 }, draw: { home: 1, away: 1 }, away: { 
 
 export function PlayMatches({ pending, draft, onChange, onClearAll, ratings, teams, view, tournamentId }: Props) {
   const chosen = Object.keys(draft).length;
-  const zones = tournamentId ? view.zones[tournamentId] : undefined;
   const relegated = new Set([...view.relegated.byPromedio, ...view.relegated.byAnnualTable]);
   // Por torneo y fecha: si ya está cargado el fixture del Clausura, su fecha 1 no se mezcla con la del Apertura.
   const rounds = new Map<string, Match[]>();
@@ -34,10 +34,14 @@ export function PlayMatches({ pending, draft, onChange, onClearAll, ratings, tea
     const key = `${m.tournamentId}:${m.round ?? 0}`;
     rounds.set(key, [...(rounds.get(key) ?? []), m]);
   }
-  const severalTournaments = new Set(pending.map((m) => m.tournamentId)).size > 1;
-  const roundTitle = ([first]: Match[]) =>
-    `${severalTournaments ? `${first.tournamentId.charAt(0).toUpperCase()}${first.tournamentId.slice(1)} · ` : ''}Fecha ${first.round ?? 0}`;
   const firstDate = (matches: Match[]) => matches.reduce((min, m) => (m.date < min ? m.date : min), matches[0].date);
+  const sorted = [...rounds].sort((a, b) => firstDate(a[1]).localeCompare(firstDate(b[1])));
+  const tournaments = [...new Set(sorted.map(([, matches]) => matches[0].tournamentId))];
+  // Una fecha a la vez: a principio de año faltan 30.
+  const [picked, setPicked] = useState<string | undefined>();
+  const [roundKey, roundMatches] = sorted.find(([key]) => key === picked) ?? sorted[0];
+  const shownTournament = roundMatches[0].tournamentId;
+  const zones = view.zones[shownTournament] ?? (tournamentId ? view.zones[tournamentId] : undefined);
 
   return (
     <>
@@ -52,20 +56,48 @@ export function PlayMatches({ pending, draft, onChange, onClearAll, ratings, tea
           </button>
         )}
       </div>
-      {[...rounds].sort((a, b) => firstDate(a[1]).localeCompare(firstDate(b[1]))).map(([key, matches]) => (
-        <div key={key}>
-          <h4 className="round-title">{roundTitle(matches)}</h4>
-          <ul className="play-list">
-            {matches.map((m) => (
-              <PlayMatch key={m.id} match={m} result={draft[m.id]} onChange={(r) => onChange(m.id, r)} ratings={ratings} teams={teams} />
-            ))}
-          </ul>
+      {tournaments.length > 1 && (
+        <div className="chips" role="radiogroup" aria-label="Torneo">
+          {tournaments.map((id) => (
+            <button
+              key={id}
+              role="radio"
+              aria-checked={id === shownTournament}
+              className="chip"
+              onClick={() => setPicked(sorted.find(([, matches]) => matches[0].tournamentId === id)![0])}
+            >
+              {competitionName(id)}
+            </button>
+          ))}
         </div>
-      ))}
+      )}
+      <div className="rounds" role="tablist" aria-label="Fecha">
+        {sorted
+          .filter(([, matches]) => matches[0].tournamentId === shownTournament)
+          .map(([key, matches]) => (
+            <button
+              key={key}
+              role="tab"
+              aria-selected={key === roundKey}
+              className={matches.some((m) => draft[m.id]) ? 'has-picks' : undefined}
+              onClick={() => setPicked(key)}
+            >
+              {matches[0].round ?? 0}
+            </button>
+          ))}
+      </div>
+      <h4 className="round-title">
+        {competitionName(shownTournament)} · Fecha {roundMatches[0].round ?? 0}
+      </h4>
+      <ul className="play-list">
+        {roundMatches.map((m) => (
+          <PlayMatch key={m.id} match={m} result={draft[m.id]} onChange={(r) => onChange(m.id, r)} ratings={ratings} teams={teams} />
+        ))}
+      </ul>
       {zones && (
         <>
-          <h4 className="goal-heading">Así quedarían las posiciones</h4>
-          <ZoneTables zones={zones} teams={teams} relegated={tournamentId === 'clausura' ? relegated : new Set()} />
+          <h4 className="goal-heading">Así quedarían las posiciones del {competitionName(shownTournament)}</h4>
+          <ZoneTables zones={zones} teams={teams} relegated={shownTournament === 'clausura' ? relegated : new Set()} />
         </>
       )}
       <h4 className="goal-heading">Así quedaría la tabla anual</h4>

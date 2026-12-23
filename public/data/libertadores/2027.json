@@ -1,0 +1,16 @@
+{
+  "competition": "libertadores",
+  "season": 2027,
+  "provider": "espn",
+  "generatedAt": "2026-12-23T15:06:49.359Z",
+  "teams": [],
+  "tournaments": [
+    {
+      "id": "libertadores",
+      "name": "Copa Libertadores"
+    }
+  ],
+  "matches": [
+
+  ]
+}

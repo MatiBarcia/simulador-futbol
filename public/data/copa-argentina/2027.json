@@ -1,0 +1,425 @@
+{
+  "competition": "copa-argentina",
+  "season": 2027,
+  "provider": "espn",
+  "generatedAt": "2026-12-23T15:06:49.170Z",
+  "teams": [
+    {
+      "id": "aldosivi",
+      "name": "Aldosivi",
+      "shortName": "Aldosivi",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/9739.png"
+    },
+    {
+      "id": "almirante-brown",
+      "name": "Almirante Brown",
+      "shortName": "Alte Brown",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/9740.png"
+    },
+    {
+      "id": "alvarado-mar-del-plata",
+      "name": "Alvarado (Mar del Plata)",
+      "shortName": "Alvarado",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/19143.png"
+    },
+    {
+      "id": "argentinos-juniors",
+      "name": "Argentinos Juniors",
+      "shortName": "Argentinos",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/3.png"
+    },
+    {
+      "id": "arsenal-sarandi",
+      "name": "Arsenal Sarandi",
+      "shortName": "Arsenal Sarandi",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/2635.png"
+    },
+    {
+      "id": "atlanta",
+      "name": "Atlanta",
+      "shortName": "Atlanta",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/10146.png"
+    },
+    {
+      "id": "atletico-tucuman",
+      "name": "Atlético Tucumán",
+      "shortName": "Atl. Tucumán",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/9785.png"
+    },
+    {
+      "id": "banfield",
+      "name": "Banfield",
+      "shortName": "Banfield",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/235.png"
+    },
+    {
+      "id": "barracas-central",
+      "name": "Barracas Central",
+      "shortName": "Barracas C.",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/10060.png"
+    },
+    {
+      "id": "belgrano",
+      "name": "Belgrano",
+      "shortName": "Belgrano",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/4.png"
+    },
+    {
+      "id": "berazategui",
+      "name": "Berazategui",
+      "shortName": "Berazategui",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/17349.png"
+    },
+    {
+      "id": "boca-juniors",
+      "name": "Boca Juniors",
+      "shortName": "Boca",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/5.png"
+    },
+    {
+      "id": "camioneros",
+      "name": "Camioneros",
+      "shortName": "Camioneros",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/18662.png"
+    },
+    {
+      "id": "canuelas",
+      "name": "Cañuelas",
+      "shortName": "Cañuelas",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/10046.png"
+    },
+    {
+      "id": "central-cordoba-sde",
+      "name": "Central Córdoba (SdE)",
+      "shortName": "Central Cba.",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/11989.png"
+    },
+    {
+      "id": "cipolletti",
+      "name": "Cipolletti",
+      "shortName": "Cipolletti"
+    },
+    {
+      "id": "ciudad-de-bolivar",
+      "name": "Ciudad de Bolívar",
+      "shortName": "Ciudad Bolívar",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/21799.png"
+    },
+    {
+      "id": "colegiales",
+      "name": "Colegiales",
+      "shortName": "Colegiales",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/10149.png"
+    },
+    {
+      "id": "colon-santa-fe",
+      "name": "Colón (Santa Fe)",
+      "shortName": "Colón SF",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/7.png"
+    },
+    {
+      "id": "defensa-y-justicia",
+      "name": "Defensa y Justicia",
+      "shortName": "Defensa",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/8950.png"
+    },
+    {
+      "id": "defensores-de-belgrano-villa-ramallo",
+      "name": "Defensores de Belgrano (Villa Ramallo)",
+      "shortName": "Defensores d"
+    },
+    {
+      "id": "deportivo-madryn",
+      "name": "Deportivo Madryn",
+      "shortName": "Dep. Madryn",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/18260.png"
+    },
+    {
+      "id": "deportivo-maipu",
+      "name": "Deportivo Maipú",
+      "shortName": "Maipú",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/11978.png"
+    },
+    {
+      "id": "deportivo-moron",
+      "name": "Deportivo Morón",
+      "shortName": "Morón",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/10154.png"
+    },
+    {
+      "id": "deportivo-riestra",
+      "name": "Deportivo Riestra",
+      "shortName": "Riestra",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/17702.png"
+    },
+    {
+      "id": "douglas-haig",
+      "name": "Douglas Haig",
+      "shortName": "Douglas Haig",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/11942.png"
+    },
+    {
+      "id": "estudiantes-lp",
+      "name": "Estudiantes (LP)",
+      "shortName": "Estudiantes",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/8.png"
+    },
+    {
+      "id": "estudiantes-rc",
+      "name": "Estudiantes (Río Cuarto)",
+      "shortName": "Est. Río IV",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/19685.png"
+    },
+    {
+      "id": "excursionistas",
+      "name": "Excursionistas",
+      "shortName": "Excursionist",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/10054.png"
+    },
+    {
+      "id": "ferro-carril-oeste",
+      "name": "Ferro Carril Oeste",
+      "shortName": "Ferro",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/9743.png"
+    },
+    {
+      "id": "gimnasia-lp",
+      "name": "Gimnasia (LP)",
+      "shortName": "Gimnasia",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/9.png"
+    },
+    {
+      "id": "gimnasia-mendoza",
+      "name": "Gimnasia (Mendoza)",
+      "shortName": "Gimnasia (M)",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/11972.png"
+    },
+    {
+      "id": "gimnasia-chivilcoy",
+      "name": "Gimnasia Chivilcoy",
+      "shortName": "Chivilcoy"
+    },
+    {
+      "id": "gimnasia-y-esgrima-jujuy",
+      "name": "Gimnasia y Esgrima (Jujuy)",
+      "shortName": "Gimnasia J.",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/5263.png"
+    },
+    {
+      "id": "gimnasia-y-tiro-salta",
+      "name": "Gimnasia y Tiro (Salta)",
+      "shortName": "G y T (Salta)",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/10743.png"
+    },
+    {
+      "id": "godoy-cruz",
+      "name": "Godoy Cruz",
+      "shortName": "Godoy Cruz",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/6756.png"
+    },
+    {
+      "id": "huracan",
+      "name": "Huracán",
+      "shortName": "Huracán",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/10.png"
+    },
+    {
+      "id": "independiente",
+      "name": "Independiente",
+      "shortName": "Independiente",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/11.png"
+    },
+    {
+      "id": "independiente-rivadavia",
+      "name": "Independiente Rivadavia",
+      "shortName": "Ind. Rivadavia",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/9744.png"
+    },
+    {
+      "id": "instituto",
+      "name": "Instituto",
+      "shortName": "Instituto",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/2975.png"
+    },
+    {
+      "id": "kimberley-de-mar-del-plata",
+      "name": "Kimberley de Mar del Plata",
+      "shortName": "Kimberley"
+    },
+    {
+      "id": "lanus",
+      "name": "Lanús",
+      "shortName": "Lanús",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/12.png"
+    },
+    {
+      "id": "lujan",
+      "name": "Luján",
+      "shortName": "Luján",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/6499.png"
+    },
+    {
+      "id": "midland",
+      "name": "Midland",
+      "shortName": "Midland",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/10109.png"
+    },
+    {
+      "id": "newells-old-boys",
+      "name": "Newell's Old Boys",
+      "shortName": "Newell's",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/14.png"
+    },
+    {
+      "id": "olimpo",
+      "name": "Olimpo",
+      "shortName": "Olimpo",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/2636.png"
+    },
+    {
+      "id": "platense",
+      "name": "Platense",
+      "shortName": "Platense",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/7764.png"
+    },
+    {
+      "id": "racing-club",
+      "name": "Racing Club",
+      "shortName": "Racing",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/15.png"
+    },
+    {
+      "id": "river-plate",
+      "name": "River Plate",
+      "shortName": "River",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/16.png"
+    },
+    {
+      "id": "rosario-central",
+      "name": "Rosario Central",
+      "shortName": "Central",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/17.png"
+    },
+    {
+      "id": "sacachispas",
+      "name": "Sacachispas",
+      "shortName": "Sacachispas",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/10051.png"
+    },
+    {
+      "id": "san-lorenzo",
+      "name": "San Lorenzo",
+      "shortName": "San Lorenzo",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/18.png"
+    },
+    {
+      "id": "san-martin-de-formosa",
+      "name": "San Martín de Formosa",
+      "shortName": "SM Formosa"
+    },
+    {
+      "id": "sarmiento",
+      "name": "Sarmiento (Junín)",
+      "shortName": "Sarmiento",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/10158.png"
+    },
+    {
+      "id": "sol-de-america",
+      "name": "Sol de America",
+      "shortName": "Sol de Ameri"
+    },
+    {
+      "id": "sportivo-atenas",
+      "name": "Sportivo Atenas",
+      "shortName": "Atenas"
+    },
+    {
+      "id": "sportivo-italiano",
+      "name": "Sportivo Italiano",
+      "shortName": "Italiano",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/17703.png"
+    },
+    {
+      "id": "talleres",
+      "name": "Talleres (Córdoba)",
+      "shortName": "Talleres",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/19.png"
+    },
+    {
+      "id": "talleres-de-remedios",
+      "name": "Talleres de Remedios",
+      "shortName": "Talleres RE",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/10161.png"
+    },
+    {
+      "id": "temperley",
+      "name": "Temperley",
+      "shortName": "Temperley",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/10162.png"
+    },
+    {
+      "id": "tigre",
+      "name": "Tigre",
+      "shortName": "Tigre",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/7767.png"
+    },
+    {
+      "id": "tristan-suarez",
+      "name": "Tristán Suárez",
+      "shortName": "T. Suárez",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/10163.png"
+    },
+    {
+      "id": "union",
+      "name": "Unión (Santa Fe)",
+      "shortName": "Unión",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/20.png"
+    },
+    {
+      "id": "velez-sarsfield",
+      "name": "Vélez Sarsfield",
+      "shortName": "Vélez",
+      "logoUrl": "https://a.espncdn.com/i/teamlogos/soccer/500/21.png"
+    }
+  ],
+  "tournaments": [
+    {
+      "id": "copa-argentina",
+      "name": "Copa Argentina"
+    }
+  ],
+  "matches": [
+    {"id":"espn-401950219","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"sarmiento","awayId":"deportivo-maipu","status":"scheduled","source":{"provider":"espn","externalId":"401950219"}},
+    {"id":"espn-401950220","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"talleres","awayId":"lujan","status":"scheduled","source":{"provider":"espn","externalId":"401950220"}},
+    {"id":"espn-401950221","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"union","awayId":"temperley","status":"scheduled","source":{"provider":"espn","externalId":"401950221"}},
+    {"id":"espn-401950222","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"deportivo-madryn","awayId":"gimnasia-y-tiro-salta","status":"scheduled","source":{"provider":"espn","externalId":"401950222"}},
+    {"id":"espn-401950223","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"gimnasia-lp","awayId":"excursionistas","status":"scheduled","source":{"provider":"espn","externalId":"401950223"}},
+    {"id":"espn-401950224","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"instituto","awayId":"deportivo-moron","status":"scheduled","source":{"provider":"espn","externalId":"401950224"}},
+    {"id":"espn-401950231","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"huracan","awayId":"gimnasia-chivilcoy","status":"scheduled","source":{"provider":"espn","externalId":"401950231"}},
+    {"id":"espn-401950232","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"lanus","awayId":"olimpo","status":"scheduled","source":{"provider":"espn","externalId":"401950232"}},
+    {"id":"espn-401950233","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"banfield","awayId":"talleres-de-remedios","status":"scheduled","source":{"provider":"espn","externalId":"401950233"}},
+    {"id":"espn-401950234","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"barracas-central","awayId":"atlanta","status":"scheduled","source":{"provider":"espn","externalId":"401950234"}},
+    {"id":"espn-401950235","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"defensa-y-justicia","awayId":"colon-santa-fe","status":"scheduled","source":{"provider":"espn","externalId":"401950235"}},
+    {"id":"espn-401950236","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"velez-sarsfield","awayId":"san-martin-de-formosa","status":"scheduled","source":{"provider":"espn","externalId":"401950236"}},
+    {"id":"espn-401950237","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"godoy-cruz","awayId":"colegiales","status":"scheduled","source":{"provider":"espn","externalId":"401950237"}},
+    {"id":"espn-401950238","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"central-cordoba-sde","awayId":"camioneros","status":"scheduled","source":{"provider":"espn","externalId":"401950238"}},
+    {"id":"espn-401950239","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"san-lorenzo","awayId":"kimberley-de-mar-del-plata","status":"scheduled","source":{"provider":"espn","externalId":"401950239"}},
+    {"id":"espn-401950240","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"rosario-central","awayId":"douglas-haig","status":"scheduled","source":{"provider":"espn","externalId":"401950240"}},
+    {"id":"espn-401950241","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"independiente","awayId":"defensores-de-belgrano-villa-ramallo","status":"scheduled","source":{"provider":"espn","externalId":"401950241"}},
+    {"id":"espn-401950242","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"atletico-tucuman","awayId":"ciudad-de-bolivar","status":"scheduled","source":{"provider":"espn","externalId":"401950242"}},
+    {"id":"espn-401950243","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"tigre","awayId":"alvarado-mar-del-plata","status":"scheduled","source":{"provider":"espn","externalId":"401950243"}},
+    {"id":"espn-401950245","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"boca-juniors","awayId":"sportivo-atenas","status":"scheduled","source":{"provider":"espn","externalId":"401950245"}},
+    {"id":"espn-401950246","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"platense","awayId":"berazategui","status":"scheduled","source":{"provider":"espn","externalId":"401950246"}},
+    {"id":"espn-401950247","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"aldosivi","awayId":"almirante-brown","status":"scheduled","source":{"provider":"espn","externalId":"401950247"}},
+    {"id":"espn-401950248","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"estudiantes-rc","awayId":"ferro-carril-oeste","status":"scheduled","source":{"provider":"espn","externalId":"401950248"}},
+    {"id":"espn-401950249","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"gimnasia-mendoza","awayId":"midland","status":"scheduled","source":{"provider":"espn","externalId":"401950249"}},
+    {"id":"espn-401950250","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"argentinos-juniors","awayId":"sportivo-italiano","status":"scheduled","source":{"provider":"espn","externalId":"401950250"}},
+    {"id":"espn-401950251","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"estudiantes-lp","awayId":"arsenal-sarandi","status":"scheduled","source":{"provider":"espn","externalId":"401950251"}},
+    {"id":"espn-401950252","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"racing-club","awayId":"cipolletti","status":"scheduled","source":{"provider":"espn","externalId":"401950252"}},
+    {"id":"espn-401950253","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"river-plate","awayId":"sol-de-america","status":"scheduled","source":{"provider":"espn","externalId":"401950253"}},
+    {"id":"espn-401950254","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"belgrano","awayId":"sacachispas","status":"scheduled","source":{"provider":"espn","externalId":"401950254"}},
+    {"id":"espn-401950255","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"deportivo-riestra","awayId":"gimnasia-y-esgrima-jujuy","status":"scheduled","source":{"provider":"espn","externalId":"401950255"}},
+    {"id":"espn-401950256","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"newells-old-boys","awayId":"canuelas","status":"scheduled","source":{"provider":"espn","externalId":"401950256"}},
+    {"id":"espn-401950257","tournamentId":"copa-argentina","phase":"round-of-64","date":"2027-01-20T20:00Z","timeTbd":true,"homeId":"independiente-rivadavia","awayId":"tristan-suarez","status":"scheduled","source":{"provider":"espn","externalId":"401950257"}}
+  ]
+}

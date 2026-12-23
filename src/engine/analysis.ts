@@ -104,6 +104,51 @@ export function conditionalProbability(s: Scenarios, chosen: ReadonlyMap<number,
 
 const MIN_SHARE = 0.01; // un resultado con menos del 1% de los casos no alcanza para sacar conclusiones
 
+/**
+ * Los mismos resultados de `samples.outcomes` pero por evento: todas las simulaciones del primero, después las del segundo...
+ * El análisis recorre un evento por vez, y leerlos así es mucho más rápido que saltar de simulación en simulación.
+ */
+const columnsCache = new WeakMap<SimulationSamples, Uint16Array[]>();
+function outcomeColumns(samples: SimulationSamples): Uint16Array[] {
+  let columns = columnsCache.get(samples);
+  if (!columns) {
+    const n = samples.events.length;
+    const iterations = n ? samples.outcomes.length / n : 0;
+    columns = samples.events.map(() => new Uint16Array(iterations));
+    for (let it = 0, i = 0; it < iterations; it++) for (let e = 0; e < n; e++) columns[e][it] = samples.outcomes[i++];
+    columnsCache.set(samples, columns);
+  }
+  return columns;
+}
+
+/** Cuenta, por resultado, en cuántas simulaciones salió y en cuántas de esas se logra el objetivo. Se reutiliza sin crear objetos. */
+class Tally {
+  readonly count: Uint32Array;
+  readonly good: Uint32Array;
+  /** Resultados que salieron, en orden de aparición. */
+  values: number[] = [];
+
+  constructor(size: number) {
+    this.count = new Uint32Array(size);
+    this.good = new Uint32Array(size);
+  }
+
+  /** `alive`: solo esas simulaciones; sin definir, todas. */
+  run(column: Uint16Array, ok: Uint8Array, alive?: Uint32Array) {
+    const { count, good } = this;
+    for (const v of this.values) count[v] = good[v] = 0;
+    const values: number[] = [];
+    const n = alive ? alive.length : column.length;
+    for (let i = 0; i < n; i++) {
+      const it = alive ? alive[i] : i;
+      const v = column[it];
+      if (count[v]++ === 0) values.push(v);
+      good[v] += ok[it];
+    }
+    this.values = values;
+  }
+}
+
 export function analyzeGoal(samples: SimulationSamples, teamId: TeamId, goal: Goal): GoalAnalysis {
   const nTeams = samples.teams.length;
   const nEvents = samples.events.length;
@@ -124,16 +169,12 @@ export function analyzeGoal(samples: SimulationSamples, teamId: TeamId, goal: Go
     return { probability, status: probability === 1 ? 'done' : 'out', ownMatches: [], helpers: [], routes: routesOf(samples, goal, t) };
   }
 
+  const columns = outcomeColumns(samples);
+  const tally = new Tally(Math.max(3, samples.allTeams.length));
   const effects: EventEffect[] = samples.events.flatMap((event, e) => {
     if (NOT_CAUSES.has(event.competition)) return [];
-    const count = new Map<number, number>();
-    const good = new Map<number, number>();
-    for (let it = 0; it < iterations; it++) {
-      const v = samples.outcomes[it * nEvents + e];
-      count.set(v, (count.get(v) ?? 0) + 1);
-      good.set(v, (good.get(v) ?? 0) + ok[it]);
-    }
-    const outcomes = [...count].map(([value, n]) => ({ value, frequency: n / iterations, probability: good.get(value)! / n }));
+    tally.run(columns[e], ok);
+    const outcomes = tally.values.map((value) => ({ value, frequency: tally.count[value] / iterations, probability: tally.good[value] / tally.count[value] }));
     const reliable = outcomes.filter((o) => o.frequency * iterations >= minCount);
     const sorted = [...(reliable.length ? reliable : outcomes)].sort((a, b) => b.probability - a.probability);
     return { event, index: e, outcomes, best: sorted[0], influence: sorted[0].probability - sorted.at(-1)!.probability };
@@ -167,32 +208,27 @@ export function analyzeGoal(samples: SimulationSamples, teamId: TeamId, goal: Go
   // hasta que lo logra en casi todos o ya no quedan suficientes escenarios para estar seguros.
   // Primero se busca sin que salga campeón (eso ya se muestra aparte y es obvio); si no hay otra forma, con el título.
   const findPath = (allowOwnTitles: boolean) => {
-    let alive: number[] = [];
-    for (let it = 0; it < iterations; it++) alive.push(it);
+    let alive = Uint32Array.from({ length: iterations }, (_, it) => it);
     const steps: { effect: EventEffect; value: number }[] = [];
     let current = probability;
     const minAlive = Math.max(30, iterations * 0.005);
     while (current < 0.99 && steps.length < 8 && probability > 0) {
-      let best: { effect: EventEffect; value: number; rate: number; sims: number[] } | undefined;
+      let best: { effect: EventEffect; value: number; rate: number } | undefined;
       for (const x of effects) {
         if (steps.some((st) => st.effect === x)) continue;
-        const byValue = new Map<number, number[]>();
-        for (const it of alive) {
-          const v = samples.outcomes[it * nEvents + x.index];
-          let list = byValue.get(v);
-          if (!list) byValue.set(v, (list = []));
-          list.push(it);
-        }
-        for (const [value, sims] of byValue) {
-          if (sims.length < minAlive) continue;
+        tally.run(columns[x.index], ok, alive);
+        for (const value of tally.values) {
+          if (tally.count[value] < minAlive) continue;
           if (!allowOwnTitles && x.event.kind === 'champion' && samples.allTeams[value] === teamId) continue;
-          const rate = sims.reduce((n, it) => n + ok[it], 0) / sims.length;
-          if (!best || rate > best.rate) best = { effect: x, value, rate, sims };
+          const rate = tally.good[value] / tally.count[value];
+          if (!best || rate > best.rate) best = { effect: x, value, rate };
         }
       }
       if (!best || best.rate < current + 0.01) break;
       steps.push({ effect: best.effect, value: best.value });
-      alive = best.sims;
+      const column = columns[best.effect.index];
+      const { value } = best;
+      alive = alive.filter((it) => column[it] === value);
       current = best.rate;
     }
     return steps.length ? { steps, probability: current } : undefined;

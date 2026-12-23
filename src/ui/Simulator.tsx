@@ -109,9 +109,9 @@ export function Simulator({ seasons, cups, current, teams, section, onSection: s
   return (
     <section className="card simulator">
       <div className="sim-intro">
-        <h3>Simulador</h3>
+        <h3>Simulador {current}</h3>
         <p>
-          En la nube jugamos {cloud ? cloud.iterations.toLocaleString('es-AR') : '200.000'} veces lo que falta de la temporada — los{' '}
+          En la nube jugamos {cloud ? cloud.iterations.toLocaleString('es-AR') : 'miles de'} veces lo que falta de la temporada — los{' '}
           {pending.length} partidos que faltan de la fase regular, los playoffs del {tournamentName.replace('Torneo ', '')}, la Copa Argentina y las finales de la
           Libertadores y la Sudamericana — y contamos qué pasa en cada caso. Se recalcula cuando hay resultados nuevos.
         </p>

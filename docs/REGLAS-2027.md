@@ -43,7 +43,8 @@ River votó en contra; proponía bajar la categoría a 20 equipos.
 ## Cuándo pasa la página a 2027
 
 El script de datos (`scripts/ingest.ts`) toma como temporada actual la del año en curso **solo si ESPN ya tiene algún
-partido**: pasa sola el 1/1/2027. Hasta entonces la temporada actual es 2026 y el fixture 2027 se ve en la sección Fixture.
+partido**: pasa sola el 1/1/2027. Hasta entonces la temporada actual es 2026 y el fixture 2027 se ve en la sección Fixture. Las Copas y el Simulador
+pasan antes a 2027: apenas se juega todo lo de 2026 (`src/engine/scope.ts`).
 
 El torneo "que se está jugando" es el primero cuya final todavía no se jugó: si ESPN carga juntos el Apertura y el
 Clausura, la página y el simulador siguen en el Apertura hasta que se juega su final.

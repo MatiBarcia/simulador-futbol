@@ -1,0 +1,16 @@
+{
+  "competition": "supercopa-argentina",
+  "season": 2027,
+  "provider": "espn",
+  "generatedAt": "2026-12-23T15:06:50.826Z",
+  "teams": [],
+  "tournaments": [
+    {
+      "id": "supercopa-argentina",
+      "name": "Supercopa Argentina"
+    }
+  ],
+  "matches": [
+
+  ]
+}

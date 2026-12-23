@@ -21,8 +21,8 @@ export type LeagueData =
       seasons: SeasonData[];
       cups: SeasonData[];
       current: number;
-      /** La temporada que viene, si ya hay fixture. No entra en las tablas ni en la simulación. */
-      next?: SeasonData;
+      /** La temporada que viene, si ya hay fixture. No entra en las tablas; se simula cuando termina la actual (engine/scope.ts). */
+      next?: { season: SeasonData; cups: SeasonData[] };
       /** Cuándo se publicaron los datos por última vez (solo se publica cuando algo cambió). */
       publishedAt: string;
       /** Última consulta de resultados del día hecha desde la página, si hubo. */
@@ -52,7 +52,12 @@ export function useLeagueData(): LeagueData {
       const [seasons, cups, next] = await Promise.all([
         Promise.all(index.seasons.map(async (s) => parseSeasonData(await getJson(`lpf/${s}.json`)))),
         Promise.all((index.cups ?? []).map(async (c) => parseSeasonData(await getJson(`${c}/${index.current}.json`)))),
-        index.next ? getJson(`lpf/${index.next}.json`).then(parseSeasonData) : undefined,
+        index.next === undefined
+          ? undefined
+          : Promise.all([
+              getJson(`lpf/${index.next}.json`).then(parseSeasonData),
+              Promise.all((index.cups ?? []).map(async (c) => parseSeasonData(await getJson(`${c}/${index.next}.json`)))),
+            ]).then(([season, nextCups]) => ({ season, cups: nextCups })),
       ]);
       if (!cancelled) setBase({ status: 'ready', seasons, cups, next, current: index.current, publishedAt: index.updatedAt });
     })().catch((e: unknown) => {

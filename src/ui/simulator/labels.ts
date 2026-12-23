@@ -44,10 +44,10 @@ const PHASE_NAMES: Record<string, string> = {
 
 export const competitionName = (id: string) => COMPETITION_NAMES[id] ?? id;
 
-/** "Fecha 15" o "Semifinal de la Copa Argentina". */
+/** "Fecha 15 · Clausura" o "Semifinal de la Copa Argentina". */
 export function eventContext(e: SimEvent): string {
   if (e.kind === 'champion') return competitionName(e.competition);
-  if (e.phase === 'regular') return `Fecha ${e.round ?? '?'}`;
+  if (e.phase === 'regular') return `Fecha ${e.round ?? '?'} · ${competitionName(e.competition)}`;
   return `${PHASE_NAMES[e.phase] ?? e.phase} · ${competitionName(e.competition)}`;
 }
 
