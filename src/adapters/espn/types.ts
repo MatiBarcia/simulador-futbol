@@ -40,3 +40,24 @@ export interface EspnStandingEntry {
   team: EspnTeam;
   stats: { name: string; value?: number }[];
 }
+
+export interface EspnSummary {
+  header?: { competitions?: { competitors: { homeAway: 'home' | 'away'; team: { id: string } }[] }[] };
+  gameInfo?: { venue?: { fullName?: string } };
+  boxscore?: { teams?: { homeAway: 'home' | 'away'; statistics?: { name: string; displayValue: string }[] }[] };
+  rosters?: {
+    homeAway: 'home' | 'away';
+    formation?: string;
+    roster?: { starter: boolean; jersey?: string; athlete: { id: string; displayName: string } }[];
+  }[];
+  keyEvents?: {
+    id: string;
+    type: { type: string };
+    clock?: { displayValue: string };
+    scoringPlay?: boolean;
+    shootout?: boolean;
+    team?: { id: string };
+    participants?: { athlete: { id?: string; displayName: string } }[];
+  }[];
+  shootout?: { id: string; shots: { player: string; didScore: boolean }[] }[];
+}

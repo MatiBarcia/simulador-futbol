@@ -45,7 +45,7 @@ export function PreseasonTable({ next, teams, title, hasFixture }: { next: NextS
           {rows.map((t) => (
             <tr key={t.id}>
               <td className="team-col">
-                <TeamCell team={t} tag={promoted.has(t.id) ? 'ascendido' : undefined} />
+                <TeamCell link team={t} tag={promoted.has(t.id) ? 'ascendido' : undefined} />
               </td>
               <td className="pts">0</td>
               <td>0</td>

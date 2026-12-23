@@ -32,7 +32,7 @@ export type LeagueData =
 /** Cada cuánto se revisa si hay partidos en juego o por empezar (y, si hay, se consulta a ESPN). */
 const POLL_MS = 30_000;
 
-async function getJson(path: string): Promise<unknown> {
+export async function getJson(path: string): Promise<unknown> {
   // no-cache: siempre se pregunta al servidor (si no cambió, responde 304 sin mandar nada), así nunca queda una copia vieja.
   const res = await fetch(`${import.meta.env.BASE_URL}data/${path}`, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`${res.status} al cargar ${path}`);

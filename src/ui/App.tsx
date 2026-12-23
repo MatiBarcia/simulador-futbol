@@ -1,57 +1,34 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { SeasonData, Team, TeamId } from '../domain/types.ts';
 import { buildLeagueView, nextSeason, type LeagueView } from '../engine/league.ts';
 import { truncate } from '../engine/promedios.ts';
 import { FIRST_RECOPA, promediosRules, seasonRules } from '../rules/lpf.ts';
 import { Copas } from './Copas.tsx';
 import { Fixture } from './Fixture.tsx';
+import { Home } from './Home.tsx';
+import { Leaders } from './Leaders.tsx';
 import { Loading } from './Loading.tsx';
+import { MatchPage } from './MatchPage.tsx';
+import { MobileNav } from './MobileNav.tsx';
 import { PreseasonTable } from './Preseason.tsx';
+import { go, TABS, useHashRoute, type PageId, type TabId } from './route.ts';
 import { SIM_SECTIONS } from './simulator/labels.ts';
 import { Simulator } from './Simulator.tsx';
 import { AnnualTable, PromediosTable, ZoneTables } from './tables.tsx';
 import { NavIcon } from './NavIcon.tsx';
+import { TeamPage } from './TeamPage.tsx';
 import { ThemeSwitch } from './ThemeSwitch.tsx';
 import { useLastCheck } from './useLastCheck.ts';
 import { useLeagueData } from './useLeagueData.ts';
+import { goalsSeason } from '../engine/scorers.ts';
 import { currentTournament } from '../engine/simulate.ts';
 import { seasonOver, simulationScope, type SimulationScope } from '../engine/scope.ts';
-
-const TABS = [
-  { id: 'zonas', label: 'Posiciones' },
-  { id: 'fixture', label: 'Fixture' },
-  { id: 'simulador', label: 'Simulador' },
-  { id: 'anual', label: 'Tabla anual' },
-  { id: 'promedios', label: 'Promedios' },
-  { id: 'copas', label: 'Copas' },
-] as const;
-type TabId = (typeof TABS)[number]['id'];
 
 /** Una sub-opción de una sección (un torneo, un año...): se elige desde el desplegable del menú. */
 interface SubItem {
   id: string;
   label: string;
 }
-
-/** La dirección es `#seccion` o `#seccion/subopcion`, así cada vista se puede compartir con un link. */
-function parseHash(): { tab: TabId; sub?: string } {
-  const [tab, sub] = window.location.hash.slice(1).split('/');
-  return { tab: TABS.find((t) => t.id === tab)?.id ?? 'zonas', sub: sub ? decodeURIComponent(sub) : undefined };
-}
-
-function useHashRoute() {
-  const [route, setRoute] = useState(parseHash);
-  useEffect(() => {
-    const onHash = () => setRoute(parseHash());
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
-  return route;
-}
-
-const go = (tab: TabId, sub?: string) => {
-  window.location.hash = sub ? `${tab}/${encodeURIComponent(sub)}` : tab;
-};
 
 const shortName = (season: SeasonData, id: string) => (season.tournaments.find((t) => t.id === id)?.name ?? id).replace(/^Torneo /, '');
 
@@ -67,15 +44,28 @@ const NEXT = 'proxima';
 /** Sub-opción de Fixture para un torneo de la temporada que viene. */
 const nextId = (id: string) => `${id}-${NEXT}`;
 
+/** Sub-opción de Goleadores para todos los torneos del año juntos. */
+const WHOLE_YEAR = 'todo';
+
+/** La temporada cuyos goleadores se muestran. */
+const withGoals = (seasons: SeasonData[], season: SeasonData) => seasons.find((s) => s.season === goalsSeason(season)) ?? season;
+
 /** Las sub-opciones de cada sección. */
 function subMenus(seasons: SeasonData[], current: number, simulated: number, next?: SeasonData): Record<TabId, SubMenu> {
   const season = seasons.find((s) => s.season === current);
-  if (!season) return { zonas: { items: [] }, anual: { items: [] }, promedios: { items: [] }, fixture: { items: [] }, copas: { items: [] }, simulador: { items: [] } };
+  if (!season) return Object.fromEntries(TABS.map((t) => [t.id, { items: [] }])) as unknown as Record<TabId, SubMenu>;
   const rules = seasonRules(current);
   const withRegular = rules.zoneTournaments.filter((id) => season.matches.some((m) => m.tournamentId === id && m.phase === 'regular'));
   const withMatches = season.tournaments.filter((t) => season.matches.some((m) => m.tournamentId === t.id)).map((t) => t.id);
   // Torneos en orden; se abre el que se está jugando.
   const playing = currentTournament(season);
+  const scored = withGoals(seasons, season);
+  const scoredIds = scored.tournaments.map((t) => t.id).filter((id) => scored.matches.some((m) => m.tournamentId === id && m.status === 'finished'));
+  const goleadores: SubMenu = {
+    items: scoredIds.map((id) => ({ id, label: `${shortName(scored, id)} ${scored.season}` })),
+    fallback: scoredIds.at(-1),
+  };
+  if (scoredIds.length > 1) goleadores.items.push({ id: WHOLE_YEAR, label: `Todo ${scored.season}` });
   const tournaments = (ids: string[]): SubMenu => ({
     items: ids.map((id) => ({ id, label: `${shortName(season, id)} ${current}` })),
     fallback: playing && ids.includes(playing) ? playing : ids.at(-1),
@@ -93,6 +83,8 @@ function subMenus(seasons: SeasonData[], current: number, simulated: number, nex
     if (items.length && seasonOver(season)) fixture.fallback = items[0].id;
   }
   return {
+    inicio: list([]),
+    goleadores,
     zonas,
     anual: hasNext ? list([]) : list([current, current + 1].map((y) => ({ id: String(y), label: `Tabla anual ${y}` }))),
     promedios: list([current, current + 1].map((y) => ({ id: String(y), label: `Promedios ${y}` }))),
@@ -113,16 +105,22 @@ export function App() {
   // Las Copas y el Simulador pasan a la temporada que viene apenas termina la actual.
   const scope = useMemo(() => (seasons && cups && current ? simulationScope({ seasons, cups, current, next }) : undefined), [seasons, cups, current, next]);
   const menus = useMemo(() => (seasons && current && scope ? subMenus(seasons, current, scope.current, next?.season) : undefined), [seasons, current, scope, next]);
-  const tabSubs = menus?.[route.tab].items ?? [];
-  // En el celular el menú es una tira que se desliza de costado: que la sección abierta quede a la vista.
-  useEffect(() => {
-    document.querySelector('.sidenav a.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [route.tab]);
-  const sub = tabSubs.find((s) => s.id === route.sub) ?? tabSubs.find((s) => s.id === menus?.[route.tab].fallback);
+  // La página de un equipo o de un partido no es una sección del menú.
+  const tab = TABS.find((t) => t.id === route.page);
+  const menu = tab && menus?.[tab.id];
+  const tabSubs = menu?.items ?? [];
+  const sub = tabSubs.find((s) => s.id === route.sub) ?? tabSubs.find((s) => s.id === menu?.fallback);
 
-  const subLinks = (tab: TabId, items: SubItem[]) =>
+  // Las sub-opciones se deslizan de costado en el celular: que la elegida quede a la vista.
+  useEffect(() => {
+    const row = document.querySelector<HTMLElement>('.subnav');
+    const active = row?.querySelector<HTMLElement>('[aria-current]');
+    if (row && active) row.scrollLeft = active.offsetLeft - row.clientWidth / 2 + active.clientWidth / 2;
+  }, [tab?.id, sub?.id]);
+
+  const subLinks = (tabId: TabId, items: SubItem[]) =>
     items.map((s) => (
-      <a key={s.id} href={`#${tab}/${encodeURIComponent(s.id)}`} aria-current={tab === route.tab && s.id === sub?.id ? 'page' : undefined}>
+      <a key={s.id} href={`#${tabId}/${encodeURIComponent(s.id)}`} aria-current={tabId === tab?.id && s.id === sub?.id ? 'page' : undefined}>
         {s.label}
       </a>
     ));
@@ -135,19 +133,21 @@ export function App() {
             <span className="ball" aria-hidden="true">
               ⚽
             </span>
-            Simulador <span>Liga Profesional</span>
+            <a href="#inicio">
+              Simulador <span>Liga Profesional</span>
+            </a>
           </h1>
           <ThemeSwitch />
         </div>
       </header>
       <div className="layout">
         {/* En pantallas anchas es un menú a la izquierda, con las sub-opciones de la sección abierta desplegadas debajo.
-            En el celular: una tira de pestañas fija arriba, y debajo otra con las sub-opciones. */}
-        <div className="nav-bar">
+            En el celular las secciones van en una barra fija abajo (MobileNav) y arriba quedan solo las sub-opciones. */}
+        <div className={`nav-bar ${tabSubs.length > 1 ? '' : 'no-subs'}`}>
           <nav className="sidenav" aria-label="Secciones">
             {TABS.map((t) => {
               const items = menus?.[t.id].items ?? [];
-              const open = t.id === route.tab;
+              const open = t.id === route.page;
               return (
                 <div key={t.id} className="sidenav-item">
                   <a
@@ -165,9 +165,9 @@ export function App() {
               );
             })}
           </nav>
-          {tabSubs.length > 1 && (
-            <nav className="subnav" aria-label={TABS.find((t) => t.id === route.tab)?.label}>
-              {subLinks(route.tab, tabSubs)}
+          {tab && tabSubs.length > 1 && (
+            <nav className="subnav" aria-label={tab.label}>
+              {subLinks(tab.id, tabSubs)}
             </nav>
           )}
         </div>
@@ -180,8 +180,8 @@ export function App() {
           {data.status === 'error' && <p className="status error">No se pudieron cargar los datos: {data.message}</p>}
           {data.status === 'ready' && scope && (
             <Content
-              tab={route.tab}
-              sub={sub?.id}
+              page={route.page}
+              sub={tab ? sub?.id : route.sub}
               seasons={data.seasons}
               cups={data.cups}
               current={data.current}
@@ -193,12 +193,13 @@ export function App() {
           )}
         </main>
       </div>
+      <MobileNav page={route.page} />
     </div>
   );
 }
 
-function Content({ tab, sub, seasons, cups, current, next: nextData, scope, publishedAt, liveAt }: {
-  tab: TabId;
+function Content({ page: tab, sub, seasons, cups, current, next: nextData, scope, publishedAt, liveAt }: {
+  page: PageId;
   sub?: string;
   seasons: SeasonData[];
   cups: SeasonData[];
@@ -216,12 +217,29 @@ function Content({ tab, sub, seasons, cups, current, next: nextData, scope, publ
     for (const s of [...(nextData?.cups ?? []), ...cups, ...(nextData ? [nextData.season] : []), ...[...seasons].sort((a, b) => a.season - b.season)]) for (const t of s.teams) map.set(t.id, t);
     return map;
   }, [seasons, cups, nextData]);
+  const matches = useMemo(
+    () => [...seasons, ...cups, ...(nextData ? [nextData.season, ...nextData.cups] : [])].flatMap((s) => s.matches),
+    [seasons, cups, nextData],
+  );
   const season = seasons.find((s) => s.season === current)!;
+  const scorers = withGoals(seasons, season);
   const relegated = new Set([...view.relegated.byPromedio, ...view.relegated.byAnnualTable]);
   const nextTournament = next?.tournaments.find((t) => nextId(t.id) === sub);
 
   return (
     <>
+      {tab === 'inicio' && <Home matches={matches} teams={teams} />}
+      {tab === 'goleadores' && (
+        <Leaders
+          key={sub}
+          season={scorers}
+          tournamentId={sub === WHOLE_YEAR ? undefined : sub}
+          title={sub && sub !== WHOLE_YEAR ? `${shortName(scorers, sub)} ${scorers.season}` : String(scorers.season)}
+          teams={teams}
+        />
+      )}
+      {tab === 'equipo' && <TeamPage key={sub} teamId={sub ?? ''} teams={teams} matches={matches} season={season} view={view} scope={scope} />}
+      {tab === 'partido' && <MatchPage matchId={sub ?? ''} matches={matches} teams={teams} />}
       {tab === 'zonas' &&
         (sub === NEXT ? (
           <PreseasonTable next={nextSeason(season, view)} teams={teams} title={`Apertura ${current + 1}`} hasFixture={next !== undefined} />

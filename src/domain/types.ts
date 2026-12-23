@@ -32,7 +32,7 @@ export interface Match {
   /** Número de fecha (solo en la fase regular). Inferido si el proveedor no lo da. */
   round?: number;
   date: string; // ISO 8601
-  /** El horario todavía no se confirmó: de `date` solo vale el día. */
+  /** El día y el horario todavía no se confirmaron: `date` es aproximada (ver `dayStatus` en engine/agenda.ts). */
   timeTbd?: boolean;
   homeId: TeamId;
   awayId: TeamId;

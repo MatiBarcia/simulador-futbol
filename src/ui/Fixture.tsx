@@ -4,8 +4,7 @@ import { buildBracket } from '../engine/bracket.ts';
 import type { ZoneTable } from '../engine/league.ts';
 import { seasonRules } from '../rules/lpf.ts';
 import { Bracket } from './Bracket.tsx';
-import { matchDate } from './format.ts';
-import { TeamCell } from './TeamCell.tsx';
+import { MatchRow } from './MatchRow.tsx';
 
 const PLAYOFFS = 'playoffs';
 
@@ -70,23 +69,5 @@ export function Fixture({ season, tournamentId, zones, teams }: { season: Season
         </>
       )}
     </section>
-  );
-}
-
-function MatchRow({ match: m, teams }: { match: Match; teams: Map<TeamId, Team> }) {
-  const played = m.homeGoals !== undefined && m.awayGoals !== undefined;
-  const status =
-    m.status === 'live' ? (m.clock ?? 'En juego') : m.status === 'postponed' ? 'Postergado' : m.status === 'suspended' ? 'Suspendido' : m.status === 'cancelled' ? 'Cancelado' : null;
-  return (
-    <li className={`match ${m.status === 'live' ? 'is-live' : ''}`}>
-      <span className="match-date">{status ?? matchDate(m)}</span>
-      <span className="match-home">
-        <TeamCell team={teams.get(m.homeId)} />
-      </span>
-      <span className="match-score">{played ? `${m.homeGoals} - ${m.awayGoals}` : 'vs'}</span>
-      <span className="match-away">
-        <TeamCell team={teams.get(m.awayId)} />
-      </span>
-    </li>
   );
 }

@@ -1,0 +1,1546 @@
+{
+ "header": {
+  "competitions": [
+   {
+    "competitors": [
+     {
+      "homeAway": "home",
+      "team": {
+       "id": "17"
+      }
+     },
+     {
+      "homeAway": "away",
+      "team": {
+       "id": "16"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "gameInfo": {
+  "venue": {
+   "fullName": "Estadio Único Diego Armando Maradona"
+  }
+ },
+ "boxscore": {
+  "teams": [
+   {
+    "homeAway": "home",
+    "statistics": [
+     {
+      "name": "foulsCommitted",
+      "displayValue": "17"
+     },
+     {
+      "name": "yellowCards",
+      "displayValue": "2"
+     },
+     {
+      "name": "redCards",
+      "displayValue": "0"
+     },
+     {
+      "name": "offsides",
+      "displayValue": "1"
+     },
+     {
+      "name": "wonCorners",
+      "displayValue": "2"
+     },
+     {
+      "name": "saves",
+      "displayValue": "8"
+     },
+     {
+      "name": "possessionPct",
+      "displayValue": "38.7"
+     },
+     {
+      "name": "totalShots",
+      "displayValue": "10"
+     },
+     {
+      "name": "shotsOnTarget",
+      "displayValue": "2"
+     },
+     {
+      "name": "shotPct",
+      "displayValue": "0.2"
+     },
+     {
+      "name": "penaltyKickGoals",
+      "displayValue": "0"
+     },
+     {
+      "name": "penaltyKickShots",
+      "displayValue": "0"
+     },
+     {
+      "name": "accuratePasses",
+      "displayValue": "252"
+     },
+     {
+      "name": "totalPasses",
+      "displayValue": "391"
+     },
+     {
+      "name": "passPct",
+      "displayValue": "0.6"
+     },
+     {
+      "name": "accurateCrosses",
+      "displayValue": "2"
+     },
+     {
+      "name": "totalCrosses",
+      "displayValue": "9"
+     },
+     {
+      "name": "crossPct",
+      "displayValue": "0.2"
+     },
+     {
+      "name": "totalLongBalls",
+      "displayValue": "95"
+     },
+     {
+      "name": "accurateLongBalls",
+      "displayValue": "41"
+     },
+     {
+      "name": "longballPct",
+      "displayValue": "0.4"
+     },
+     {
+      "name": "blockedShots",
+      "displayValue": "2"
+     },
+     {
+      "name": "effectiveTackles",
+      "displayValue": "12"
+     },
+     {
+      "name": "totalTackles",
+      "displayValue": "22"
+     },
+     {
+      "name": "tacklePct",
+      "displayValue": "0.5"
+     },
+     {
+      "name": "interceptions",
+      "displayValue": "14"
+     },
+     {
+      "name": "effectiveClearance",
+      "displayValue": "32"
+     },
+     {
+      "name": "totalClearance",
+      "displayValue": "32"
+     }
+    ]
+   },
+   {
+    "homeAway": "away",
+    "statistics": [
+     {
+      "name": "foulsCommitted",
+      "displayValue": "22"
+     },
+     {
+      "name": "yellowCards",
+      "displayValue": "1"
+     },
+     {
+      "name": "redCards",
+      "displayValue": "0"
+     },
+     {
+      "name": "offsides",
+      "displayValue": "4"
+     },
+     {
+      "name": "wonCorners",
+      "displayValue": "7"
+     },
+     {
+      "name": "saves",
+      "displayValue": "2"
+     },
+     {
+      "name": "possessionPct",
+      "displayValue": "61.3"
+     },
+     {
+      "name": "totalShots",
+      "displayValue": "22"
+     },
+     {
+      "name": "shotsOnTarget",
+      "displayValue": "8"
+     },
+     {
+      "name": "shotPct",
+      "displayValue": "0.4"
+     },
+     {
+      "name": "penaltyKickGoals",
+      "displayValue": "0"
+     },
+     {
+      "name": "penaltyKickShots",
+      "displayValue": "0"
+     },
+     {
+      "name": "accuratePasses",
+      "displayValue": "483"
+     },
+     {
+      "name": "totalPasses",
+      "displayValue": "602"
+     },
+     {
+      "name": "passPct",
+      "displayValue": "0.8"
+     },
+     {
+      "name": "accurateCrosses",
+      "displayValue": "9"
+     },
+     {
+      "name": "totalCrosses",
+      "displayValue": "30"
+     },
+     {
+      "name": "crossPct",
+      "displayValue": "0.3"
+     },
+     {
+      "name": "totalLongBalls",
+      "displayValue": "85"
+     },
+     {
+      "name": "accurateLongBalls",
+      "displayValue": "38"
+     },
+     {
+      "name": "longballPct",
+      "displayValue": "0.4"
+     },
+     {
+      "name": "blockedShots",
+      "displayValue": "6"
+     },
+     {
+      "name": "effectiveTackles",
+      "displayValue": "16"
+     },
+     {
+      "name": "totalTackles",
+      "displayValue": "22"
+     },
+     {
+      "name": "tacklePct",
+      "displayValue": "0.7"
+     },
+     {
+      "name": "interceptions",
+      "displayValue": "13"
+     },
+     {
+      "name": "effectiveClearance",
+      "displayValue": "18"
+     },
+     {
+      "name": "totalClearance",
+      "displayValue": "18"
+     }
+    ]
+   }
+  ]
+ },
+ "rosters": [
+  {
+   "homeAway": "home",
+   "formation": "4-2-3-1",
+   "roster": [
+    {
+     "starter": true,
+     "jersey": "1",
+     "athlete": {
+      "id": "176808",
+      "displayName": "Axel Werner"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "13",
+     "athlete": {
+      "id": "285885",
+      "displayName": "Gastón Ávila"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "46",
+     "athlete": {
+      "id": "400123",
+      "displayName": "Ignacio Ovando"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "3",
+     "athlete": {
+      "id": "307599",
+      "displayName": "Agustín Sández"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "32",
+     "athlete": {
+      "id": "262567",
+      "displayName": "Emanuel Coronel"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "11",
+     "athlete": {
+      "id": "108223",
+      "displayName": "Ángel Di María"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "20",
+     "athlete": {
+      "id": "289076",
+      "displayName": "Vicente Pizarro"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "5",
+     "athlete": {
+      "id": "300115",
+      "displayName": "Franco Ibarra"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "22",
+     "athlete": {
+      "id": "241544",
+      "displayName": "Enzo Copetti"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "26",
+     "athlete": {
+      "id": "383012",
+      "displayName": "Giovanni Cantizano"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "18",
+     "athlete": {
+      "id": "335238",
+      "displayName": "Julián Fernández"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "28",
+     "athlete": {
+      "id": "172427",
+      "displayName": "Guillermo Fernández"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "24",
+     "athlete": {
+      "id": "338923",
+      "displayName": "Juan Giménez"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "2",
+     "athlete": {
+      "id": "270968",
+      "displayName": "Sebastian Zaracho"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "15",
+     "athlete": {
+      "id": "255382",
+      "displayName": "Facundo Mallo"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "88",
+     "athlete": {
+      "id": "363477",
+      "displayName": "Alan Rodríguez"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "23",
+     "athlete": {
+      "id": "195621",
+      "displayName": "Jeremias Ledesma"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "6",
+     "athlete": {
+      "id": "199960",
+      "displayName": "Juan Komar"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "16",
+     "athlete": {
+      "id": "271226",
+      "displayName": "Tomas Badaloni"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "8",
+     "athlete": {
+      "id": "255295",
+      "displayName": "Jáminton Campaz"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "42",
+     "athlete": {
+      "id": "414503",
+      "displayName": "Elías Verón"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "33",
+     "athlete": {
+      "id": "202499",
+      "displayName": "Alexis Soto"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "9",
+     "athlete": {
+      "id": "114906",
+      "displayName": "Marco Ruben"
+     }
+    }
+   ]
+  },
+  {
+   "homeAway": "away",
+   "formation": "4-2-3-1",
+   "roster": [
+    {
+     "starter": true,
+     "jersey": "41",
+     "athlete": {
+      "id": "361402",
+      "displayName": "Santiago Beltrán"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "13",
+     "athlete": {
+      "id": "382912",
+      "displayName": "Lautaruo Rivero"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "30",
+     "athlete": {
+      "id": "119289",
+      "displayName": "Nicolás Otamendi"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "21",
+     "athlete": {
+      "id": "157557",
+      "displayName": "Marcos Acuña"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "29",
+     "athlete": {
+      "id": "228262",
+      "displayName": "Gonzalo Montiel"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "10",
+     "athlete": {
+      "id": "195681",
+      "displayName": "Ángel Correa"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "27",
+     "athlete": {
+      "id": "413765",
+      "displayName": "Santiago Espíndola"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "50",
+     "athlete": {
+      "id": "402601",
+      "displayName": "Tobías Andrada"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "9",
+     "athlete": {
+      "id": "195334",
+      "displayName": "Sebastián Driussi"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "23",
+     "athlete": {
+      "id": "277208",
+      "displayName": "Thiago Almada"
+     }
+    },
+    {
+     "starter": true,
+     "jersey": "26",
+     "athlete": {
+      "id": "307332",
+      "displayName": "Tomás Galván"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "44",
+     "athlete": {
+      "id": "421516",
+      "displayName": "Lucas Silva"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "25",
+     "athlete": {
+      "id": "421410",
+      "displayName": "Lautaro Pereyra"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "2",
+     "athlete": {
+      "id": "371487",
+      "displayName": "Tobías Palacio"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "18",
+     "athlete": {
+      "id": "280381",
+      "displayName": "Lucas Beltrán"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "3",
+     "athlete": {
+      "id": "268525",
+      "displayName": "Francisco Ortega"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "19",
+     "athlete": {
+      "id": "197052",
+      "displayName": "Rafael Borré"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "24",
+     "athlete": {
+      "id": "164158",
+      "displayName": "Juan Meza"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "28",
+     "athlete": {
+      "id": "219086",
+      "displayName": "Lucas Martínez Quarta"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "8",
+     "athlete": {
+      "id": "199775",
+      "displayName": "Mauro Arambarri"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "15",
+     "athlete": {
+      "id": "272319",
+      "displayName": "Fausto Vera"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "33",
+     "athlete": {
+      "id": "254324",
+      "displayName": "Ezequiel Centuríon"
+     }
+    },
+    {
+     "starter": false,
+     "jersey": "20",
+     "athlete": {
+      "id": "208642",
+      "displayName": "Giovanni González"
+     }
+    }
+   ]
+  }
+ ],
+ "keyEvents": [
+  {
+   "id": "56404845",
+   "type": {
+    "type": "kickoff"
+   },
+   "clock": {
+    "displayValue": ""
+   },
+   "scoringPlay": false,
+   "shootout": false
+  },
+  {
+   "id": "56405347",
+   "type": {
+    "type": "yellow-card"
+   },
+   "clock": {
+    "displayValue": "18'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Agustín Sández"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56405703",
+   "type": {
+    "type": "start-delay"
+   },
+   "clock": {
+    "displayValue": "34'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   }
+  },
+  {
+   "id": "56405705",
+   "type": {
+    "type": "end-delay"
+   },
+   "clock": {
+    "displayValue": "35'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   }
+  },
+  {
+   "id": "56405772",
+   "type": {
+    "type": "start-delay"
+   },
+   "clock": {
+    "displayValue": "38'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   }
+  },
+  {
+   "id": "56405771",
+   "type": {
+    "type": "start-delay"
+   },
+   "clock": {
+    "displayValue": "38'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   }
+  },
+  {
+   "id": "56405774",
+   "type": {
+    "type": "end-delay"
+   },
+   "clock": {
+    "displayValue": "39'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   }
+  },
+  {
+   "id": "56405773",
+   "type": {
+    "type": "end-delay"
+   },
+   "clock": {
+    "displayValue": "39'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   }
+  },
+  {
+   "id": "56405864",
+   "type": {
+    "type": "start-delay"
+   },
+   "clock": {
+    "displayValue": "45'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   }
+  },
+  {
+   "id": "56405862",
+   "type": {
+    "type": "start-delay"
+   },
+   "clock": {
+    "displayValue": "45'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   }
+  },
+  {
+   "id": "56405865",
+   "type": {
+    "type": "end-delay"
+   },
+   "clock": {
+    "displayValue": "45'+1'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   }
+  },
+  {
+   "id": "56405866",
+   "type": {
+    "type": "end-delay"
+   },
+   "clock": {
+    "displayValue": "45'+1'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   }
+  },
+  {
+   "id": "56405881",
+   "type": {
+    "type": "halftime"
+   },
+   "clock": {
+    "displayValue": "45'+3'"
+   },
+   "scoringPlay": false,
+   "shootout": false
+  },
+  {
+   "id": "56405908",
+   "type": {
+    "type": "substitution"
+   },
+   "clock": {
+    "displayValue": "45'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Giovanni González"
+     }
+    },
+    {
+     "athlete": {
+      "displayName": "Gonzalo Montiel"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56405913",
+   "type": {
+    "type": "start-2nd-half"
+   },
+   "clock": {
+    "displayValue": "45'"
+   },
+   "scoringPlay": false,
+   "shootout": false
+  },
+  {
+   "id": "56405923",
+   "type": {
+    "type": "start-delay"
+   },
+   "clock": {
+    "displayValue": "46'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   }
+  },
+  {
+   "id": "56405924",
+   "type": {
+    "type": "start-delay"
+   },
+   "clock": {
+    "displayValue": "46'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   }
+  },
+  {
+   "id": "56405925",
+   "type": {
+    "type": "end-delay"
+   },
+   "clock": {
+    "displayValue": "46'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   }
+  },
+  {
+   "id": "56405926",
+   "type": {
+    "type": "end-delay"
+   },
+   "clock": {
+    "displayValue": "46'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   }
+  },
+  {
+   "id": "56406032",
+   "type": {
+    "type": "substitution"
+   },
+   "clock": {
+    "displayValue": "53'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Alan Rodríguez"
+     }
+    },
+    {
+     "athlete": {
+      "displayName": "Giovanni Cantizano"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56406038",
+   "type": {
+    "type": "start-delay"
+   },
+   "clock": {
+    "displayValue": "55'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   }
+  },
+  {
+   "id": "56406043",
+   "type": {
+    "type": "end-delay"
+   },
+   "clock": {
+    "displayValue": "60'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   }
+  },
+  {
+   "id": "56406088",
+   "type": {
+    "type": "yellow-card"
+   },
+   "clock": {
+    "displayValue": "63'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Marcos Acuña"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56406181",
+   "type": {
+    "type": "substitution"
+   },
+   "clock": {
+    "displayValue": "69'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Jáminton Campaz"
+     }
+    },
+    {
+     "athlete": {
+      "displayName": "Julián Fernández"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56406194",
+   "type": {
+    "type": "substitution"
+   },
+   "clock": {
+    "displayValue": "69'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Lucas Beltrán"
+     }
+    },
+    {
+     "athlete": {
+      "displayName": "Sebastián Driussi"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56406193",
+   "type": {
+    "type": "start-delay"
+   },
+   "clock": {
+    "displayValue": "70'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   }
+  },
+  {
+   "id": "56406197",
+   "type": {
+    "type": "start-delay"
+   },
+   "clock": {
+    "displayValue": "70'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   }
+  },
+  {
+   "id": "56406199",
+   "type": {
+    "type": "end-delay"
+   },
+   "clock": {
+    "displayValue": "72'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   }
+  },
+  {
+   "id": "56406198",
+   "type": {
+    "type": "end-delay"
+   },
+   "clock": {
+    "displayValue": "72'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   }
+  },
+  {
+   "id": "56406288",
+   "type": {
+    "type": "start-delay"
+   },
+   "clock": {
+    "displayValue": "77'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   }
+  },
+  {
+   "id": "56406290",
+   "type": {
+    "type": "end-delay"
+   },
+   "clock": {
+    "displayValue": "80'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   }
+  },
+  {
+   "id": "56406336",
+   "type": {
+    "type": "substitution"
+   },
+   "clock": {
+    "displayValue": "83'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Juan Giménez"
+     }
+    },
+    {
+     "athlete": {
+      "displayName": "Franco Ibarra"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56406348",
+   "type": {
+    "type": "substitution"
+   },
+   "clock": {
+    "displayValue": "84'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Elías Verón"
+     }
+    },
+    {
+     "athlete": {
+      "displayName": "Ángel Di María"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56406371",
+   "type": {
+    "type": "substitution"
+   },
+   "clock": {
+    "displayValue": "84'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Alexis Soto"
+     }
+    },
+    {
+     "athlete": {
+      "displayName": "Agustín Sández"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56406490",
+   "type": {
+    "type": "start-delay"
+   },
+   "clock": {
+    "displayValue": "86'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   }
+  },
+  {
+   "id": "56406370",
+   "type": {
+    "type": "start-delay"
+   },
+   "clock": {
+    "displayValue": "86'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   }
+  },
+  {
+   "id": "56406493",
+   "type": {
+    "type": "end-delay"
+   },
+   "clock": {
+    "displayValue": "88'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   }
+  },
+  {
+   "id": "56406492",
+   "type": {
+    "type": "end-delay"
+   },
+   "clock": {
+    "displayValue": "88'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   }
+  },
+  {
+   "id": "56406684",
+   "type": {
+    "type": "yellow-card"
+   },
+   "clock": {
+    "displayValue": "90'+4'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Ignacio Ovando"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56406779",
+   "type": {
+    "type": "end-regular-time"
+   },
+   "clock": {
+    "displayValue": "90'+7'"
+   },
+   "scoringPlay": false,
+   "shootout": false
+  },
+  {
+   "id": "56406788",
+   "type": {
+    "type": "start-extra-time"
+   },
+   "clock": {
+    "displayValue": "90'"
+   },
+   "scoringPlay": false,
+   "shootout": false
+  },
+  {
+   "id": "56407041",
+   "type": {
+    "type": "substitution"
+   },
+   "clock": {
+    "displayValue": "96'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Lautaro Pereyra"
+     }
+    },
+    {
+     "athlete": {
+      "displayName": "Tomás Galván"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56407149",
+   "type": {
+    "type": "substitution"
+   },
+   "clock": {
+    "displayValue": "100'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "17"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Guillermo Fernández"
+     }
+    },
+    {
+     "athlete": {
+      "displayName": "Vicente Pizarro"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56407226",
+   "type": {
+    "type": "substitution"
+   },
+   "clock": {
+    "displayValue": "103'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Francisco Ortega"
+     }
+    },
+    {
+     "athlete": {
+      "displayName": "Marcos Acuña"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56407314",
+   "type": {
+    "type": "halftime-extra-time"
+   },
+   "clock": {
+    "displayValue": "105'+1'"
+   },
+   "scoringPlay": false,
+   "shootout": false
+  },
+  {
+   "id": "56407393",
+   "type": {
+    "type": "substitution"
+   },
+   "clock": {
+    "displayValue": "105'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Lucas Silva"
+     }
+    },
+    {
+     "athlete": {
+      "displayName": "Tobías Andrada"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56407392",
+   "type": {
+    "type": "start-2nd-half-extra-time"
+   },
+   "clock": {
+    "displayValue": "105'"
+   },
+   "scoringPlay": false,
+   "shootout": false
+  },
+  {
+   "id": "56407532",
+   "type": {
+    "type": "substitution"
+   },
+   "clock": {
+    "displayValue": "110'"
+   },
+   "scoringPlay": false,
+   "shootout": false,
+   "team": {
+    "id": "16"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "displayName": "Rafael Borré"
+     }
+    },
+    {
+     "athlete": {
+      "displayName": "Santiago Espíndola"
+     }
+    }
+   ]
+  },
+  {
+   "id": "56407728",
+   "type": {
+    "type": "end-extra-time"
+   },
+   "clock": {
+    "displayValue": "120'"
+   },
+   "scoringPlay": false,
+   "shootout": false
+  },
+  {
+   "id": "56407730",
+   "type": {
+    "type": "start-shootout"
+   },
+   "clock": {
+    "displayValue": "120'"
+   },
+   "scoringPlay": false,
+   "shootout": false
+  },
+  {
+   "id": "56407742",
+   "type": {
+    "type": "end-match"
+   },
+   "clock": {
+    "displayValue": "120'"
+   },
+   "scoringPlay": false,
+   "shootout": false
+  }
+ ],
+ "shootout": [
+  {
+   "id": "16",
+   "shots": [
+    {
+     "player": "Ángel Correa",
+     "didScore": true
+    },
+    {
+     "player": "Lucas Beltrán",
+     "didScore": true
+    },
+    {
+     "player": "Nicolás Otamendi",
+     "didScore": true
+    },
+    {
+     "player": "Rafael Borré",
+     "didScore": false
+    },
+    {
+     "player": "Thiago Almada",
+     "didScore": true
+    }
+   ]
+  },
+  {
+   "id": "17",
+   "shots": [
+    {
+     "player": "Gastón Ávila",
+     "didScore": true
+    },
+    {
+     "player": "Jáminton Campaz",
+     "didScore": false
+    },
+    {
+     "player": "Enzo Copetti",
+     "didScore": false
+    },
+    {
+     "player": "Juan Giménez",
+     "didScore": true
+    }
+   ]
+  }
+ ]
+}

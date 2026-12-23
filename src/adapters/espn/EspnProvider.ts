@@ -1,3 +1,4 @@
+import type { MatchDetail } from '../../domain/details.ts';
 import type { CompetitionId, Match, Team, Tournament } from '../../domain/types.ts';
 import type { DataProvider, ProviderSeason } from '../DataProvider.ts';
 import {
@@ -11,7 +12,8 @@ import {
   TOURNAMENT_NAMES,
   unknownTeams,
 } from './mapping.ts';
-import type { EspnScoreboard, EspnStandings } from './types.ts';
+import { espnLeagueOf, mapSummary } from './details.ts';
+import type { EspnScoreboard, EspnStandings, EspnSummary } from './types.ts';
 
 const BASE = 'https://site.api.espn.com/apis';
 
@@ -44,6 +46,12 @@ export class EspnProvider implements DataProvider {
         return where ? [mapEvent(league, e, where)] : [];
       }),
     );
+  }
+
+  async getMatchDetail(match: Match): Promise<MatchDetail | undefined> {
+    if (match.source.provider !== PROVIDER_ID) return undefined; // del fixture oficial: ESPN todavía no lo tiene
+    const url = `${BASE}/site/v2/sports/soccer/${espnLeagueOf(match.tournamentId)}/summary?event=${match.source.externalId}&lang=es&region=ar`;
+    return mapSummary(await this.fetchJson<EspnSummary>(url));
   }
 
   private async getLeagueSeason(season: number): Promise<ProviderSeason> {

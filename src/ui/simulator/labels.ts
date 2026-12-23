@@ -1,4 +1,4 @@
-import type { Team, TeamId } from '../../domain/types.ts';
+import type { Match, Team, TeamId } from '../../domain/types.ts';
 import type { Goal } from '../../engine/analysis.ts';
 import { DRAW, HOME, type SimEvent, type SimulationSamples } from '../../engine/simulate.ts';
 
@@ -29,6 +29,8 @@ const COMPETITION_NAMES: Record<string, string> = {
   trofeo: 'Trofeo de Campeones',
   'copa-argentina': 'Copa Argentina',
   'supercopa-argentina': 'Supercopa Argentina',
+  'copa-de-la-liga': 'Copa de la Liga',
+  liga: 'Liga Profesional',
   libertadores: 'Libertadores',
   sudamericana: 'Sudamericana',
 };
@@ -85,3 +87,7 @@ export const SIM_SECTIONS = [
   { id: 'play', label: 'Jugá los partidos' },
 ] as const;
 export type SimSectionId = (typeof SIM_SECTIONS)[number]['id'];
+
+/** De qué es un partido: "Apertura · Fecha 3", "Copa Argentina · 32avos". */
+export const matchCompetition = (m: Pick<Match, 'tournamentId' | 'phase' | 'round'>) =>
+  `${competitionName(m.tournamentId)} · ${m.phase === 'regular' ? `Fecha ${m.round ?? '?'}` : (PHASE_NAMES[m.phase] ?? m.phase)}`;

@@ -28,7 +28,7 @@ export function Copas({ seasons, cups, current, year, teams }: Props) {
     <section className="card">
       <h3>Camino a la Recopa de Campeones {year}</h3>
       <p className="note">
-        Cada título define quién juega el de arriba. Pasá el mouse por un cuadro (o tocalo) para ver el detalle.
+        Cada título define quién juega el de arriba. Tocá un cuadro (o pasale el mouse por encima) para ver el detalle.
       </p>
       <TitleTree graph={graph} teams={teams} />
     </section>

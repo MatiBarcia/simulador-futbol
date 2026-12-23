@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { SeasonData, Team, TeamId } from '../domain/types.ts';
 import type { Goal } from '../engine/analysis.ts';
+import { randomScore } from '../engine/autofill.ts';
 import { buildLeagueView } from '../engine/league.ts';
 import { tournamentRatings } from '../engine/model.ts';
 import { hydrateAnalysis } from '../engine/precomputed.ts';
@@ -65,6 +66,23 @@ export function Simulator({ seasons, cups, current, teams, section, onSection: s
     return Object.fromEntries(Object.entries(storedDraft).filter(([id]) => ids.has(id)));
   }, [storedDraft, pending]);
 
+  // Los que completó la página (no el usuario): se pueden deshacer sin tocar lo que cargó a mano.
+  const [filled, setFilled] = useState<ReadonlySet<string>>(new Set());
+  const fill = (ids: string[]) => {
+    const wanted = new Set(ids);
+    const empty = pending.filter((m) => wanted.has(m.id) && (draft[m.id]?.home === undefined || draft[m.id]?.away === undefined));
+    setDraft({ ...draft, ...Object.fromEntries(empty.map((m) => [m.id, randomScore(ratings, m)])) });
+    setFilled(new Set([...filled, ...empty.map((m) => m.id)]));
+  };
+  const undoFill = () => {
+    setDraft(Object.fromEntries(Object.entries(draft).filter(([id]) => !filled.has(id))));
+    setFilled(new Set());
+  };
+  const clearAll = () => {
+    setDraft({});
+    setFilled(new Set());
+  };
+
   // Solo cuentan los partidos con los dos goles cargados. La clave estable evita recalcular las tablas por un gol a medio cargar.
   const completeKey = JSON.stringify(Object.entries(draft).filter(([, r]) => r.home !== undefined && r.away !== undefined));
   const fixed = useMemo(() => Object.fromEntries(JSON.parse(completeKey) as [string, { home: number; away: number }][]) as FixedResults, [completeKey]);
@@ -106,7 +124,7 @@ export function Simulator({ seasons, cups, current, teams, section, onSection: s
 
   return (
     <section className="card simulator">
-      <div className="sim-intro">
+      <div className={`sim-intro ${section === 'play' ? 'is-short' : ''}`}>
         <h3>Simulador {current}</h3>
         <p>
           Jugamos {cloud ? cloud.iterations.toLocaleString('es-AR') : 'miles de'} veces los partidos que faltan y contamos qué pasa en cada caso.{' '}
@@ -129,7 +147,7 @@ export function Simulator({ seasons, cups, current, teams, section, onSection: s
           <button className="link-button" onClick={() => setSection('play')}>
             Ver
           </button>
-          <button className="link-button" onClick={() => setDraft({})}>
+          <button className="link-button" onClick={clearAll}>
             Borrar
           </button>
         </div>
@@ -140,15 +158,19 @@ export function Simulator({ seasons, cups, current, teams, section, onSection: s
           <PlayMatches
             pending={pending}
             draft={draft}
-            onChange={(id, r) =>
+            onChange={(id, r) => {
               setDraft((prev) => {
                 const next = { ...prev };
                 if (r) next[id] = r;
                 else delete next[id];
                 return next;
-              })
-            }
-            onClearAll={() => setDraft({})}
+              });
+              setFilled((prev) => new Set([...prev].filter((x) => x !== id)));
+            }}
+            onClearAll={clearAll}
+            onFill={fill}
+            filled={filled.size}
+            onUndoFill={undoFill}
             ratings={ratings}
             teams={teams}
             view={fixedView}

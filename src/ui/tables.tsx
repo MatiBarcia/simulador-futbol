@@ -47,7 +47,7 @@ export function ZoneTables({ zones, teams, relegated }: { zones: ZoneTable[]; te
                   <tr key={r.teamId} className={zone.playoffs.has(r.teamId) ? 'is-playoffs' : relegated.has(r.teamId) ? 'is-relegated' : ''}>
                     <td className="pos">{r.position}</td>
                     <td className="team-col">
-                      <TeamCell team={teams.get(r.teamId)} tag={relegated.has(r.teamId) ? 'desc.' : undefined} />
+                      <TeamCell link team={teams.get(r.teamId)} tag={relegated.has(r.teamId) ? 'desc.' : undefined} />
                     </td>
                     <td className="pts">{r.points}</td>
                     <td>{r.played}</td>
@@ -116,7 +116,7 @@ export function AnnualTable({ view, teams }: { view: LeagueView; teams: TeamsByI
             <tr key={r.teamId} className={r.position === 1 ? 'is-leader' : relegated.has(r.teamId) ? 'is-relegated' : byPromedio.has(r.teamId) ? 'is-muted' : ''}>
               <td className="pos">{r.position}</td>
               <td className="team-col">
-                <TeamCell team={teams.get(r.teamId)} tag={byPromedio.has(r.teamId) ? 'desc. por promedio' : undefined} />
+                <TeamCell link team={teams.get(r.teamId)} tag={byPromedio.has(r.teamId) ? 'desc. por promedio' : undefined} />
               </td>
               <td className="pts">{r.points}</td>
               <td>{r.played}</td>
@@ -180,7 +180,7 @@ export function PromediosTable({ rows, seasons, teams, relegated, muted, futureS
             <tr key={r.teamId} className={mutedTag ? 'is-muted' : relegated.has(r.teamId) ? 'is-relegated' : ''}>
               <td className="pos">{mutedTag ? '–' : position}</td>
               <td className="team-col">
-                <TeamCell team={teams.get(r.teamId)} tag={mutedTag ?? (r.tied ? 'empate' : undefined)} />
+                <TeamCell link team={teams.get(r.teamId)} tag={mutedTag ?? (r.tied ? 'empate' : undefined)} />
               </td>
               {allSeasons.map((s) => (
                 <td key={s} className="wide">
