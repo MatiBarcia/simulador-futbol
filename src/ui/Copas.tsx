@@ -221,6 +221,15 @@ function Summary({ node, teams }: { node: TitleNode; teams: Map<TeamId, Team> })
   if (s.kind === 'match') return crests(s.teams);
   if (s.kind === 'future') return <span className="title-muted">Se define más adelante</span>;
   if (s.kind === 'entrants' && isCertain(s.odds)) return crests(s.odds.map((o) => o.teamId));
+  if (s.kind === 'entrants' && s.odds[0]?.probability >= 1) {
+    const sure = s.odds.filter((o) => o.probability >= 1).map((o) => o.teamId);
+    return (
+      <span className="title-leader">
+        {crests(sure)}
+        <span className="title-muted">y {s.slots - sure.length} más</span>
+      </span>
+    );
+  }
   if (s.odds.length === 0) return <span className="title-muted">Por definirse</span>;
   if (node.kind === 'copaArgentina') return <span className="title-muted">{s.odds.length} equipos en carrera</span>;
   if (allEqual(s.odds)) return <span className="title-muted">{s.odds.length} equipos, todos iguales</span>;
@@ -281,13 +290,32 @@ function Detail({ node, teams }: { node: TitleNode; teams: Map<TeamId, Team> }) 
         </div>
       );
     }
-    case 'entrants':
+    case 'entrants': {
+      if (s.lastFromCopaArgentina) {
+        const sure = s.odds.filter((o) => o.probability >= 1);
+        const rest = s.odds.filter((o) => o.probability < 1);
+        const names = sure.map((o) => name(o.teamId)).join(' o ');
+        return (
+          <div className="title-result">
+            <span className="title-label">Ya tienen lugar</span>
+            <OddsList odds={sure} teams={teams} />
+            <small>Juegan entre ellos las dos supercopas.</small>
+            <span className="title-label">El tercero</span>
+            <small>
+              El campeón de la Copa Argentina {node.year - 1}. Si la gana {names}, entra el subcampeón.
+            </small>
+            {/* Con muchos equipos en carrera están casi todos iguales: la lista no diría nada. */}
+            {rest.length <= 8 && <OddsList odds={rest} teams={teams} />}
+          </div>
+        );
+      }
       return (
         <div className="title-result">
           <span className="title-label">{isCertain(s.odds) ? 'La juegan' : 'Chance de jugarla'}</span>
           {isCertain(s.odds) ? s.odds.map((o) => <TeamCell key={o.teamId} team={teams.get(o.teamId)} />) : <OddsList odds={s.odds} teams={teams} />}
         </div>
       );
+    }
     case 'future':
       return <p className="title-future">Se define más adelante</p>;
   }

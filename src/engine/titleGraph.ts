@@ -22,7 +22,13 @@ export type TitleState =
   /** Se está jugando o falta definir quién la gana: candidatos con su probabilidad de salir campeón. */
   | { kind: 'open'; odds: Odds[]; matches?: Pick<Match, 'homeId' | 'awayId' | 'date' | 'phase'>[] }
   /** Falta definir quiénes la juegan: probabilidad de cada equipo de jugarla. */
-  | { kind: 'entrants'; slots: number; odds: Odds[] }
+  | {
+      kind: 'entrants';
+      slots: number;
+      odds: Odds[];
+      /** Los demás ya están: el último lugar es del campeón de la Copa Argentina o, si ya estaba adentro, del subcampeón. */
+      lastFromCopaArgentina?: boolean;
+    }
   /** Depende de títulos que todavía ni empezaron. */
   | { kind: 'future' };
 
@@ -211,12 +217,78 @@ function titleState(input: TitleGraphInput, kind: TitleKind, year: number): Titl
         const [copa, superArg, superInt] = (['copaArgentina', 'supercopaArgentina', 'supercopaInternacional'] as const).map((k) => finalists(titleState(input, k, year - 1)));
         if (copa && superArg && superInt) return certain(recopaTeams(copa, superArg, superInt));
       }
-      return year === current + 1 ? { kind: 'entrants', slots: 3, odds: odds('recopa') } : { kind: 'future' };
+      if (year !== current + 1) return { kind: 'future' };
+      return (
+        recopaEntrants(titleState(input, 'copaArgentina', current), titleState(input, 'supercopaArgentina', current), titleState(input, 'supercopaInternacional', current)) ?? {
+          kind: 'entrants',
+          slots: 3,
+          odds: odds('recopa'),
+        }
+      );
     }
   }
 }
 
 const finalists = (s: TitleState): Finalists | undefined => (s.kind === 'decided' && s.runnerUp ? { champion: s.champion, runnerUp: s.runnerUp } : undefined);
+
+type Outcome = Finalists & { probability: number };
+
+/** Cómo puede terminar una supercopa: ya jugada, o 50 y 50 si se sabe quiénes la juegan. */
+function supercopaOutcomes(s: TitleState): Outcome[] | undefined {
+  const played = finalists(s);
+  if (played) return [{ ...played, probability: 1 }];
+  const teams = s.kind === 'match' ? s.teams : s.kind === 'entrants' && s.odds.every((o) => o.probability >= 1) ? s.odds.map((o) => o.teamId) : [];
+  if (teams.length !== 2) return undefined;
+  const [a, b] = teams;
+  return [
+    { champion: a, runnerUp: b, probability: 0.5 },
+    { champion: b, runnerUp: a, probability: 0.5 },
+  ];
+}
+
+/**
+ * Campeón y subcampeón posibles de la Copa Argentina. El cuadro completo no viene en los datos: el subcampeón es cualquiera
+ * de los que siguen en carrera, según sus chances, menos el rival que el campeón tiene ahora.
+ */
+function copaArgentinaOutcomes(s: TitleState): Outcome[] | undefined {
+  const played = finalists(s);
+  if (played) return [{ ...played, probability: 1 }];
+  if (s.kind !== 'open' || s.odds.length < 2) return undefined;
+  const isFinal = (s.matches ?? []).some((m) => m.phase === 'final');
+  const rivals = new Map((isFinal ? [] : (s.matches ?? [])).flatMap((m) => [[m.homeId, m.awayId], [m.awayId, m.homeId]] as const));
+  return s.odds.flatMap((c) => {
+    const others = s.odds.filter((o) => o.teamId !== c.teamId && o.teamId !== rivals.get(c.teamId));
+    const total = others.reduce((sum, o) => sum + o.probability, 0);
+    return others.map((o) => ({ champion: c.teamId, runnerUp: o.teamId, probability: (c.probability * o.probability) / total }));
+  });
+}
+
+/**
+ * Quién juega la Recopa, recorriendo todos los finales posibles de los tres títulos que la definen. Si los mismos dos clubes
+ * juegan las dos supercopas, están los dos seguro. El reglamento no dice quién entra si además esos dos juegan la final de la
+ * Copa Argentina: en ese caso el tercer lugar queda sin asignar.
+ */
+function recopaEntrants(copa: TitleState, superArg: TitleState, superInt: TitleState): TitleState | undefined {
+  const copas = copaArgentinaOutcomes(copa);
+  const args = supercopaOutcomes(superArg);
+  const ints = supercopaOutcomes(superInt);
+  if (!copas || !args || !ints) return undefined;
+  const chance = new Map<TeamId, number>();
+  for (const c of copas) {
+    for (const a of args) {
+      for (const i of ints) {
+        const p = c.probability * a.probability * i.probability;
+        for (const t of new Set(recopaTeams(c, a, i))) chance.set(t, (chance.get(t) ?? 0) + p);
+      }
+    }
+  }
+  const odds = [...chance]
+    // Las sumas de decimales pueden quedar apenas por debajo de 1.
+    .map(([teamId, p]) => ({ teamId, probability: p > 1 - 1e-9 ? 1 : p }))
+    .sort((x, y) => y.probability - x.probability);
+  const samePair = [args[0].champion, args[0].runnerUp].sort().join() === [ints[0].champion, ints[0].runnerUp].sort().join();
+  return { kind: 'entrants', slots: 3, odds, ...(samePair && copas.length > 1 && { lastFromCopaArgentina: true }) };
+}
 
 /** Ya se sabe quiénes la juegan, pero todavía no hay partido programado. */
 const certain = (teams: TeamId[]): TitleState => ({ kind: 'entrants', slots: teams.length, odds: teams.map((teamId) => ({ teamId, probability: 1 })) });

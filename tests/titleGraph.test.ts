@@ -76,6 +76,35 @@ describe('buildTitleGraph', () => {
     }
   });
 
+  it('River y Boca juegan las dos supercopas 2027: están seguro en la Recopa 2028, gane quien gane la Copa Argentina', () => {
+    const read = (path: string) => parseSeasonData(JSON.parse(readFileSync(new URL(`../public/data/${path}.json`, import.meta.url), 'utf8')));
+    const seasons = [2025, 2026, 2027].map((y) => read(`lpf/${y}`));
+    // La primera ronda, sin resultados (el archivo se actualiza solo).
+    const copa = read('copa-argentina/2027');
+    const matches = copa.matches
+      .filter((m) => m.phase === 'round-of-64')
+      .map(({ id, tournamentId, phase, date, homeId, awayId, source }) => ({ id, tournamentId, phase, date, homeId, awayId, source, status: 'scheduled' as const }));
+    const recopa = (cup: SeasonData['matches']) => {
+      const state = buildTitleGraph({ seasons, cups: [{ ...copa, matches: cup }], current: 2027 }, 2028).nodes['recopa-2028'].state;
+      if (state.kind !== 'entrants') throw new Error(state.kind);
+      return { ...state, sure: state.odds.filter((o) => o.probability === 1).map((o) => o.teamId).sort() };
+    };
+    const open = recopa(matches);
+    expect(open.sure).toEqual(['boca-juniors', 'river-plate']);
+    expect(open.lastFromCopaArgentina).toBe(true);
+    // Tres lugares, salvo si River y Boca juegan la final de la Copa Argentina (el reglamento no lo contempla).
+    const total = open.odds.reduce((s, o) => s + o.probability, 0);
+    expect(total).toBeGreaterThan(2.999);
+    expect(total).toBeLessThanOrEqual(3);
+
+    const final = (homeId: string, awayId: string) => [{ ...matches[0], phase: 'final' as const, homeId, awayId, status: 'finished' as const, homeGoals: 1, awayGoals: 0 }];
+    expect(recopa(final('talleres', 'lanus')).sure).toEqual(['boca-juniors', 'river-plate', 'talleres']);
+    expect(recopa(final('river-plate', 'lanus')).sure).toEqual(['boca-juniors', 'lanus', 'river-plate']);
+    // Con la final programada, el tercero sale de los dos que la juegan.
+    const pending = [{ ...matches[0], phase: 'final' as const, homeId: 'river-plate', awayId: 'lanus' }];
+    expect(recopa(pending).sure).toEqual(['boca-juniors', 'lanus', 'river-plate']);
+  });
+
   it('en 2027 la Recopa de ese año muestra a sus tres participantes', () => {
     const read = (y: number) => parseSeasonData(JSON.parse(readFileSync(new URL(`../public/data/lpf/${y}.json`, import.meta.url), 'utf8')));
     const g = buildTitleGraph({ seasons: [2025, 2026, 2027].map(read), cups: [], current: 2027 }, 2027);
