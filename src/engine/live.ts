@@ -41,7 +41,7 @@ export function applyLive(season: SeasonData, fresh: ReadonlyMap<string, Match>)
     const f = fresh.get(m.id);
     if (!f || !isNewer(m, f) || sameResult(m, f)) return m;
     changed = true;
-    return { ...m, date: f.date, status: f.status, homeGoals: f.homeGoals, awayGoals: f.awayGoals, penalties: f.penalties, clock: f.clock };
+    return { ...m, date: f.date, timeTbd: f.timeTbd, status: f.status, homeGoals: f.homeGoals, awayGoals: f.awayGoals, penalties: f.penalties, clock: f.clock };
   });
   return changed ? { ...season, matches } : season;
 }
@@ -51,6 +51,7 @@ const isNewer = (published: Match, fresh: Match) => !(published.status === 'fini
 
 const sameResult = (a: Match, b: Match) =>
   a.date === b.date &&
+  a.timeTbd === b.timeTbd &&
   a.status === b.status &&
   a.homeGoals === b.homeGoals &&
   a.awayGoals === b.awayGoals &&

@@ -32,6 +32,8 @@ export interface Match {
   /** Número de fecha (solo en la fase regular). Inferido si el proveedor no lo da. */
   round?: number;
   date: string; // ISO 8601
+  /** El horario todavía no se confirmó: de `date` solo vale el día. */
+  timeTbd?: boolean;
   homeId: TeamId;
   awayId: TeamId;
   status: MatchStatus;

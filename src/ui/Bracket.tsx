@@ -1,6 +1,6 @@
 import type { Team, TeamId } from '../domain/types.ts';
 import { goalsOf, type BracketRound, type BracketSlot } from '../engine/bracket.ts';
-import { dateFormat } from './format.ts';
+import { matchDate } from './format.ts';
 import { TeamCell } from './TeamCell.tsx';
 
 const ROUND_NAMES: Record<BracketRound['phase'], string> = {
@@ -62,7 +62,7 @@ function Slot({ slot, teams, hasFeeder }: { slot: BracketSlot; teams: Map<TeamId
           );
         })}
         {m && m.status !== 'finished' && (
-          <div className="bracket-date">{live ? (m.clock ?? 'En juego') : dateFormat.format(new Date(m.date))}</div>
+          <div className="bracket-date">{live ? (m.clock ?? 'En juego') : matchDate(m)}</div>
         )}
       </div>
     </div>

@@ -1,6 +1,6 @@
 # Liga Profesional 2027: formato del torneo
 
-Actualizado el 08/12/2026. **El reglamento 2027 todavía no se publicó**: esto sale de lo que aprobó el Comité Ejecutivo
+Actualizado el 23/12/2026 (fixture sorteado por la AFA el 22/12). **El reglamento 2027 todavía no se publicó**: esto sale de lo que aprobó el Comité Ejecutivo
 de la Liga a fines de octubre de 2026, según la prensa. ⚠️ = supuesto nuestro, a revisar cuando salga el reglamento.
 
 Fuentes:
@@ -33,10 +33,17 @@ River votó en contra; proponía bajar la categoría a 20 equipos.
 - ⚠️ **Los que están en zona de descenso no juegan los playoffs del Clausura** (art. 14.1.2 de 2026): suponemos que sigue.
 - ⚠️ **Desempates en la tabla:** los mismos que en la fase de zonas de 2026.
 
+## Fixture
+
+- Sorteado el 22/12/2026: [AFA](https://www.afa.com.ar/es/posts/sorteo-de-la-liga-profesional-2027). Está en `data/fixtures/lpf-2027.json`.
+- Apertura del 24/01 al 09/05 y Clausura del 04/07 al 07/11 (fase regular). Los clásicos van en la misma fecha en los dos torneos.
+- Al 23/12 ESPN solo tiene el Apertura: el Clausura sale del archivo. Cuando ESPN lo cargue, manda ESPN
+  (`src/adapters/officialFixture.ts`). Los días son los domingos de cada fecha; los horarios no están confirmados.
+
 ## Cuándo pasa la página a 2027
 
 El script de datos (`scripts/ingest.ts`) toma como temporada actual la del año en curso **solo si ESPN ya tiene algún
-partido**. Mientras ESPN no publique el fixture 2027, la página sigue mostrando 2026.
+partido**: pasa sola el 1/1/2027. Hasta entonces la temporada actual es 2026 y el fixture 2027 se ve en la sección Fixture.
 
 El torneo "que se está jugando" es el primero cuya final todavía no se jugó: si ESPN carga juntos el Apertura y el
 Clausura, la página y el simulador siguen en el Apertura hasta que se juega su final.

@@ -52,10 +52,9 @@ export class EspnProvider implements DataProvider {
     const matches: ProviderSeason['matches'] = [];
 
     for (const league of espnLeaguesForSeason(season)) {
-      const [scoreboard, standings] = await Promise.all([
-        this.scoreboard(league, season),
-        this.fetchJson<EspnStandings>(`${BASE}/v2/sports/soccer/${league}/standings?season=${season}`),
-      ]);
+      const scoreboard = await this.scoreboard(league, season);
+      if (scoreboard.events.length === 0) continue; // temporada sin publicar: tampoco tiene tabla
+      const standings = await this.fetchJson<EspnStandings>(`${BASE}/v2/sports/soccer/${league}/standings?season=${season}`);
       const espnTeams = scoreboard.events.flatMap((e) => e.competitions[0].competitors.map((c) => c.team));
       for (const t of unknownTeams(espnTeams)) {
         if (!teams.has(mapTeam(t).id)) this.warn(`ESPN: equipo sin id propio, agregarlo a teamIds.ts: ${t.id} ${t.displayName}`);

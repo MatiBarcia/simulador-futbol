@@ -104,6 +104,7 @@ export function mapEvent(league: string, e: EspnEvent, where = mapSlug(league, e
     status,
     source: { provider: PROVIDER_ID, externalId: e.id },
   };
+  if (e.competitions[0].timeValid === false && status === 'scheduled') match.timeTbd = true;
   if (hasScore && home.score !== undefined && away.score !== undefined) {
     match.homeGoals = Number(home.score);
     match.awayGoals = Number(away.score);

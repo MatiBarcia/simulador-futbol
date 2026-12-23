@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { Match, SeasonData, Team, TeamId } from '../domain/types.ts';
 import { buildBracket } from '../engine/bracket.ts';
-import type { LeagueView } from '../engine/league.ts';
+import type { ZoneTable } from '../engine/league.ts';
 import { seasonRules } from '../rules/lpf.ts';
 import { Bracket } from './Bracket.tsx';
-import { dateFormat } from './format.ts';
+import { matchDate } from './format.ts';
 import { TeamCell } from './TeamCell.tsx';
 
 const PLAYOFFS = 'playoffs';
@@ -33,10 +33,10 @@ const defaultStage = (stages: Stage[]) =>
   (stages.find((s) => s.key !== PLAYOFFS && s.matches.some((m) => m.status !== 'finished')) ?? stages.at(-1))?.key;
 
 /** Fixture de un torneo (se elige desde el menú), fecha por fecha. */
-export function Fixture({ season, tournamentId, view, teams }: { season: SeasonData; tournamentId: string; view: LeagueView; teams: Map<TeamId, Team> }) {
+export function Fixture({ season, tournamentId, zones, teams }: { season: SeasonData; tournamentId: string; zones?: ZoneTable[]; teams: Map<TeamId, Team> }) {
   const tournamentMatches = season.matches.filter((m) => m.tournamentId === tournamentId);
-  const zones = view.zones[tournamentId];
-  const stages = stagesOf(tournamentMatches, zones !== undefined);
+  // Sin ningún partido jugado todavía no hay cruces que mostrar.
+  const stages = stagesOf(tournamentMatches, zones !== undefined && tournamentMatches.some((m) => m.status === 'finished'));
   const [picked, setPicked] = useState<string | undefined>();
   const stageKey = stages.some((s) => s.key === picked) ? picked : defaultStage(stages);
   const stage = stages.find((s) => s.key === stageKey);
@@ -79,7 +79,7 @@ function MatchRow({ match: m, teams }: { match: Match; teams: Map<TeamId, Team> 
     m.status === 'live' ? (m.clock ?? 'En juego') : m.status === 'postponed' ? 'Postergado' : m.status === 'suspended' ? 'Suspendido' : m.status === 'cancelled' ? 'Cancelado' : null;
   return (
     <li className={`match ${m.status === 'live' ? 'is-live' : ''}`}>
-      <span className="match-date">{status ?? dateFormat.format(new Date(m.date))}</span>
+      <span className="match-date">{status ?? matchDate(m)}</span>
       <span className="match-home">
         <TeamCell team={teams.get(m.homeId)} />
       </span>

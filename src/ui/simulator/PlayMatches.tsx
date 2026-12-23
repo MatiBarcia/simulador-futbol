@@ -1,7 +1,7 @@
 import type { Match, Team, TeamId } from '../../domain/types.ts';
 import type { LeagueView } from '../../engine/league.ts';
 import { expectedGoals, outcomeProbabilities, scoreGrid, type Ratings } from '../../engine/model.ts';
-import { dateFormat, smallLogo } from '../format.ts';
+import { matchDate, smallLogo } from '../format.ts';
 import { promediosRules } from '../../rules/lpf.ts';
 import { AnnualTable, PromediosTable, ZoneTables } from '../tables.tsx';
 import { pct } from './labels.ts';
@@ -105,7 +105,7 @@ function PlayMatch({ match: m, result, onChange, ratings, teams }: {
   return (
     <li className={`play ${complete ? 'is-fixed' : ''}`}>
       <div className="play-head">
-        <span>{dateFormat.format(new Date(m.date))}</span>
+        <span>{matchDate(m)}</span>
         {result && (
           <button className="link-button" onClick={() => onChange(undefined)}>
             Quitar

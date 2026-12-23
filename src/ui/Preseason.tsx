@@ -1,9 +1,9 @@
-// La temporada que viene, antes de que ESPN publique el fixture: los 30 equipos en cero.
+// La temporada que viene, antes de que empiece: los 30 equipos en cero.
 import type { Team, TeamId } from '../domain/types.ts';
 import type { NextSeason } from '../engine/league.ts';
 import { TeamCell } from './TeamCell.tsx';
 
-export function PreseasonTable({ next, teams, title }: { next: NextSeason; teams: Map<TeamId, Team>; title: string }) {
+export function PreseasonTable({ next, teams, title, hasFixture }: { next: NextSeason; teams: Map<TeamId, Team>; title: string; hasFixture: boolean }) {
   const name = (id: TeamId) => teams.get(id)?.name ?? id;
   const rows: Team[] = [
     ...next.teams.map((id) => teams.get(id) ?? { id, name: id, shortName: id }),
@@ -17,8 +17,9 @@ export function PreseasonTable({ next, teams, title }: { next: NextSeason; teams
     <section className="card">
       <h3>{title}</h3>
       <p className="note">
-        Todavía no se jugó ningún partido de {next.season} y el fixture no está publicado: así arrancan los {rows.length} equipos. Cuando
-        salga el fixture, esta tabla se completa sola.
+        Todavía no se jugó ningún partido de {next.season}
+        {!hasFixture && ' y el fixture no está publicado'}: así arrancan los {rows.length} equipos.{' '}
+        {hasFixture ? <a href="#fixture">Ver el fixture</a> : 'Cuando salga el fixture, esta tabla se completa sola.'}
       </p>
       <ul className="facts">
         <li>

@@ -64,9 +64,9 @@ export interface Promoted {
 const PROMOTED: Record<number, Promoted> = {
   2027: {
     // Godoy Cruz: campeón de la Primera Nacional 2026 (3-1 a Tristán Suárez, 15/11/2026).
-    teams: ['godoy-cruz'],
-    // El segundo ascenso sale de la final del Reducido (ida y vuelta, mediados de diciembre de 2026).
-    pending: [{ id: 'reducido-2026', name: 'Colón o Deportivo Madryn', shortName: 'Colón / Madryn' }],
+    // Deportivo Madryn: ganador del Reducido (figura en el fixture 2027 de la AFA).
+    teams: ['godoy-cruz', 'deportivo-madryn'],
+    pending: [],
   },
 };
 

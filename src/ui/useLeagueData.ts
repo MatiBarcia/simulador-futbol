@@ -7,6 +7,8 @@ import { applyLive, daysToCheck } from '../engine/live.ts';
 interface DataIndex {
   seasons: number[];
   current: number;
+  /** La temporada que viene, si ya hay fixture (tiene su archivo, pero no está en `seasons`). */
+  next?: number;
   cups?: string[];
   updatedAt: string;
 }
@@ -19,6 +21,8 @@ export type LeagueData =
       seasons: SeasonData[];
       cups: SeasonData[];
       current: number;
+      /** La temporada que viene, si ya hay fixture. No entra en las tablas ni en la simulación. */
+      next?: SeasonData;
       /** Cuándo se publicaron los datos por última vez (solo se publica cuando algo cambió). */
       publishedAt: string;
       /** Última consulta de resultados del día hecha desde la página, si hubo. */
@@ -45,11 +49,12 @@ export function useLeagueData(): LeagueData {
     let cancelled = false;
     (async () => {
       const index = (await getJson('lpf/index.json')) as DataIndex;
-      const [seasons, cups] = await Promise.all([
+      const [seasons, cups, next] = await Promise.all([
         Promise.all(index.seasons.map(async (s) => parseSeasonData(await getJson(`lpf/${s}.json`)))),
         Promise.all((index.cups ?? []).map(async (c) => parseSeasonData(await getJson(`${c}/${index.current}.json`)))),
+        index.next ? getJson(`lpf/${index.next}.json`).then(parseSeasonData) : undefined,
       ]);
-      if (!cancelled) setBase({ status: 'ready', seasons, cups, current: index.current, publishedAt: index.updatedAt });
+      if (!cancelled) setBase({ status: 'ready', seasons, cups, next, current: index.current, publishedAt: index.updatedAt });
     })().catch((e: unknown) => {
       if (!cancelled) setBase({ status: 'error', message: e instanceof Error ? e.message : String(e) });
     });

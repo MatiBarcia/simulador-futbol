@@ -24,7 +24,8 @@ export interface EspnEvent {
   date: string;
   season: { year: number; slug: string };
   status: EspnStatus;
-  competitions: { competitors: EspnCompetitor[] }[];
+  /** `timeValid: false` = horario a confirmar (la hora de `date` es de relleno). */
+  competitions: { competitors: EspnCompetitor[]; timeValid?: boolean }[];
 }
 
 export interface EspnScoreboard {

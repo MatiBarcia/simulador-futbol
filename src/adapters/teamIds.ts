@@ -19,6 +19,7 @@ export const TEAMS: TeamInfo[] = [
   { id: 'boca-juniors', name: 'Boca Juniors', shortName: 'Boca', providers: { espn: '5' } },
   { id: 'central-cordoba-sde', name: 'Central Córdoba (SdE)', shortName: 'Central Cba.', providers: { espn: '11989' } },
   { id: 'defensa-y-justicia', name: 'Defensa y Justicia', shortName: 'Defensa', providers: { espn: '8950' } },
+  { id: 'deportivo-madryn', name: 'Deportivo Madryn', shortName: 'Dep. Madryn', providers: { espn: '18260' } },
   { id: 'deportivo-riestra', name: 'Deportivo Riestra', shortName: 'Riestra', providers: { espn: '17702' } },
   { id: 'estudiantes-lp', name: 'Estudiantes (LP)', shortName: 'Estudiantes', providers: { espn: '8' } },
   { id: 'estudiantes-rc', name: 'Estudiantes (Río Cuarto)', shortName: 'Est. Río IV', providers: { espn: '19685' } },

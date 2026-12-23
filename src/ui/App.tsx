@@ -62,8 +62,11 @@ interface SubMenu {
 /** Sub-opción de Posiciones para la temporada que viene. */
 const NEXT = 'proxima';
 
+/** Sub-opción de Fixture para un torneo de la temporada que viene. */
+const nextId = (id: string) => `${id}-${NEXT}`;
+
 /** Las sub-opciones de cada sección. */
-function subMenus(seasons: SeasonData[], current: number): Record<TabId, SubMenu> {
+function subMenus(seasons: SeasonData[], current: number, next?: SeasonData): Record<TabId, SubMenu> {
   const season = seasons.find((s) => s.season === current);
   if (!season) return { zonas: { items: [] }, anual: { items: [] }, promedios: { items: [] }, fixture: { items: [] }, copas: { items: [] }, simulador: { items: [] } };
   const rules = seasonRules(current);
@@ -80,11 +83,18 @@ function subMenus(seasons: SeasonData[], current: number): Record<TabId, SubMenu
   const hasNext = seasons.some((s) => s.season === current + 1);
   const zonas = tournaments(withRegular);
   if (!hasNext) zonas.items.push({ id: NEXT, label: `Apertura ${current + 1}` });
+  const fixture = tournaments(withMatches);
+  if (next) {
+    const items = next.tournaments.map((t) => ({ id: nextId(t.id), label: `${shortName(next, t.id)} ${next.season}` }));
+    fixture.items.push(...items);
+    // Terminada la temporada, lo que interesa es la que viene.
+    if (items.length && season.matches.every((m) => m.status === 'finished' || m.status === 'cancelled')) fixture.fallback = items[0].id;
+  }
   return {
     zonas,
     anual: hasNext ? list([]) : list([current, current + 1].map((y) => ({ id: String(y), label: `Tabla anual ${y}` }))),
     promedios: list([current, current + 1].map((y) => ({ id: String(y), label: `Promedios ${y}` }))),
-    fixture: tournaments(withMatches),
+    fixture,
     copas: list([current + 1, current + 2].map((y) => ({ id: String(y), label: `Recopa ${y}` }))),
     simulador: list(SIM_SECTIONS.map((s) => ({ id: s.id, label: s.label }))),
   };
@@ -95,7 +105,8 @@ export function App() {
   const route = useHashRoute();
   const seasons = data.status === 'ready' ? data.seasons : undefined;
   const current = data.status === 'ready' ? data.current : undefined;
-  const menus = useMemo(() => (seasons && current ? subMenus(seasons, current) : undefined), [seasons, current]);
+  const next = data.status === 'ready' ? data.next : undefined;
+  const menus = useMemo(() => (seasons && current ? subMenus(seasons, current, next) : undefined), [seasons, current, next]);
   const tabSubs = menus?.[route.tab].items ?? [];
   // En el celular el menú es una tira que se desliza de costado: que la sección abierta quede a la vista.
   useEffect(() => {
@@ -171,6 +182,7 @@ export function App() {
               seasons={data.seasons}
               cups={data.cups}
               current={data.current}
+              next={data.next}
               publishedAt={data.publishedAt}
               liveAt={data.liveAt}
             />
@@ -181,40 +193,48 @@ export function App() {
   );
 }
 
-function Content({ tab, sub, seasons, cups, current, publishedAt, liveAt }: {
+function Content({ tab, sub, seasons, cups, current, next, publishedAt, liveAt }: {
   tab: TabId;
   sub?: string;
   seasons: SeasonData[];
   cups: SeasonData[];
   current: number;
+  next?: SeasonData;
   publishedAt: string;
   liveAt?: string;
 }) {
   const view = useMemo(() => buildLeagueView(seasons, current), [seasons, current]);
   const teams = useMemo(() => {
     const map = new Map<TeamId, Team>();
-    for (const s of [...cups, ...[...seasons].sort((a, b) => a.season - b.season)]) for (const t of s.teams) map.set(t.id, t);
+    for (const s of [...cups, ...(next ? [next] : []), ...[...seasons].sort((a, b) => a.season - b.season)]) for (const t of s.teams) map.set(t.id, t);
     return map;
-  }, [seasons, cups]);
+  }, [seasons, cups, next]);
   const season = seasons.find((s) => s.season === current)!;
   const relegated = new Set([...view.relegated.byPromedio, ...view.relegated.byAnnualTable]);
+  const nextTournament = next?.tournaments.find((t) => nextId(t.id) === sub);
 
   return (
     <>
       {tab === 'zonas' &&
         (sub === NEXT ? (
-          <PreseasonTable next={nextSeason(season, view)} teams={teams} title={`Apertura ${current + 1}`} />
+          <PreseasonTable next={nextSeason(season, view)} teams={teams} title={`Apertura ${current + 1}`} hasFixture={next !== undefined} />
         ) : (
           <ZonesTab view={view} season={season} tournamentId={sub} teams={teams} relegated={relegated} />
         ))}
       {tab === 'anual' &&
         (Number(sub) > current ? (
-          <PreseasonTable next={nextSeason(season, view)} teams={teams} title={`Tabla anual ${current + 1}`} />
+          <PreseasonTable next={nextSeason(season, view)} teams={teams} title={`Tabla anual ${current + 1}`} hasFixture={next !== undefined} />
         ) : (
           <AnnualTable view={view} teams={teams} />
         ))}
       {tab === 'promedios' && (Number(sub) > view.season ? <NextPromedios view={view} teams={teams} /> : <CurrentPromedios view={view} teams={teams} />)}
-      {tab === 'fixture' && sub && <Fixture key={sub} season={season} tournamentId={sub} view={view} teams={teams} />}
+      {tab === 'fixture' &&
+        sub &&
+        (next && nextTournament ? (
+          <Fixture key={sub} season={next} tournamentId={nextTournament.id} teams={teams} />
+        ) : (
+          <Fixture key={sub} season={season} tournamentId={sub} zones={view.zones[sub]} teams={teams} />
+        ))}
       {tab === 'copas' && <Copas seasons={seasons} cups={cups} current={current} year={Number(sub) || current + 1} teams={teams} />}
       {tab === 'simulador' && (
         <Simulator

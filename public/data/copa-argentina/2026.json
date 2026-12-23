@@ -2,7 +2,7 @@
   "competition": "copa-argentina",
   "season": 2026,
   "provider": "espn",
-  "generatedAt": "2026-10-27T02:48:55.268Z",
+  "generatedAt": "2026-12-08T16:23:55.789Z",
   "teams": [
     {
       "id": "acassuso",
@@ -450,7 +450,8 @@
     {"id":"espn-401912727","tournamentId":"copa-argentina","phase":"quarterfinals","date":"2026-09-16T22:00Z","homeId":"independiente-rivadavia","awayId":"atletico-tucuman","status":"finished","homeGoals":1,"awayGoals":1,"penalties":{"home":2,"away":3},"source":{"provider":"espn","externalId":"401912727"}},
     {"id":"espn-401912726","tournamentId":"copa-argentina","phase":"quarterfinals","date":"2026-09-27T20:00Z","homeId":"racing-club","awayId":"boca-juniors","status":"finished","homeGoals":2,"awayGoals":3,"source":{"provider":"espn","externalId":"401912726"}},
     {"id":"espn-401913078","tournamentId":"copa-argentina","phase":"quarterfinals","date":"2026-10-02T00:15Z","homeId":"platense","awayId":"estudiantes-lp","status":"finished","homeGoals":1,"awayGoals":0,"source":{"provider":"espn","externalId":"401913078"}},
-    {"id":"espn-401926287","tournamentId":"copa-argentina","phase":"semifinals","date":"2026-10-29T00:15Z","homeId":"atletico-tucuman","awayId":"platense","status":"scheduled","source":{"provider":"espn","externalId":"401926287"}},
-    {"id":"espn-401926286","tournamentId":"copa-argentina","phase":"semifinals","date":"2026-11-14T22:00Z","homeId":"banfield","awayId":"boca-juniors","status":"scheduled","source":{"provider":"espn","externalId":"401926286"}}
+    {"id":"espn-401926287","tournamentId":"copa-argentina","phase":"semifinals","date":"2026-10-29T00:15Z","homeId":"atletico-tucuman","awayId":"platense","status":"finished","homeGoals":1,"awayGoals":1,"penalties":{"home":4,"away":5},"source":{"provider":"espn","externalId":"401926287"}},
+    {"id":"espn-401926286","tournamentId":"copa-argentina","phase":"semifinals","date":"2026-11-14T22:00Z","homeId":"banfield","awayId":"boca-juniors","status":"finished","homeGoals":0,"awayGoals":3,"source":{"provider":"espn","externalId":"401926286"}},
+    {"id":"espn-401932277","tournamentId":"copa-argentina","phase":"final","date":"2026-12-02T23:00Z","homeId":"boca-juniors","awayId":"platense","status":"finished","homeGoals":3,"awayGoals":0,"source":{"provider":"espn","externalId":"401932277"}}
   ]
 }

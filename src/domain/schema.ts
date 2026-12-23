@@ -21,6 +21,7 @@ export const seasonDataSchema = z.object({
       phase: z.enum(['regular', 'round-of-64', 'round-of-32', 'round-of-16', 'quarterfinals', 'semifinals', 'final']),
       round: z.number().int().positive().optional(),
       date: z.string(),
+      timeTbd: z.boolean().optional(),
       homeId: teamId,
       awayId: teamId,
       status: z.enum(['scheduled', 'live', 'finished', 'postponed', 'suspended', 'cancelled']),
