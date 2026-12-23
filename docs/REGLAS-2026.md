@@ -19,11 +19,11 @@ quién juega las copas de la siguiente. Todo esto va como **configuración por t
 | # | Título | Quién lo juega | Formato | Estado 2026 |
 |---|---|---|---|---|
 | 1 | **Torneo Apertura** | 30 equipos de la LPF | Fase de zonas + playoffs | ✅ Belgrano (3-2 a River, 24/05) |
-| 2 | **Torneo Clausura** | 30 equipos de la LPF | Fase de zonas + playoffs | ⏳ Fase de zonas hasta el 08/11; final el 12/12 en La Plata |
-| 3 | **Campeón de Liga** | 1° de la Tabla General | Sin partido (art. 24.2) | ⏳ |
-| 4 | **Trofeo de Campeones** | Campeón Apertura vs. campeón Clausura | Partido único, neutral, 19/12 (art. 20–23) | ⏳ Belgrano vs. campeón del Clausura, Estadio Kempes |
-| 5 | **Copa Argentina** | 64 equipos de 5 categorías | Eliminación directa, partido único | ⏳ Quedan 2 partidos |
-| 6 | **Supercopa Argentina** | Ganador del Trofeo de Campeones (N-1) vs. campeón de la Copa Argentina (N-1) | Partido único, neutral (art. 29) | ⏳ 2026: Estudiantes vs. Ind. Rivadavia, 12/11 en Córdoba ⚠️ (la fecha cambió varias veces) |
+| 2 | **Torneo Clausura** | 30 equipos de la LPF | Fase de zonas + playoffs | ✅ River (0-0 y 4-2 por penales a Rosario Central, 12/12) |
+| 3 | **Campeón de Liga** | 1° de la Tabla General | Sin partido (art. 24.2) | ✅ Boca |
+| 4 | **Trofeo de Campeones** | Campeón Apertura vs. campeón Clausura | Partido único, neutral, 19/12 (art. 20–23) | ✅ River (4-0 a Belgrano, 19/12, Estadio Kempes) |
+| 5 | **Copa Argentina** | 64 equipos de 5 categorías | Eliminación directa, partido único | ✅ Boca (3-0 a Platense, 02/12) |
+| 6 | **Supercopa Argentina** | Ganador del Trofeo de Campeones (N-1) vs. campeón de la Copa Argentina (N-1) | Partido único, neutral (art. 29) | ✅ Estudiantes (3-2 a Ind. Rivadavia) |
 | 7 | **Supercopa Internacional** | Ganador del Trofeo de Campeones (N-1) vs. Campeón de Liga (N-1) | Partido único, neutral y en el exterior (art. 30) | ✅ Rosario Central (3-1 a Estudiantes, 26/09) |
 | 8 | **Recopa de Campeones** | Campeones de Copa Argentina, Supercopa Argentina y Supercopa Internacional (N-1) | Triangular (art. 31) | 🆕 **Desde 2027** |
 

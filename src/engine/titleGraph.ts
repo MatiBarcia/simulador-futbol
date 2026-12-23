@@ -6,6 +6,7 @@ import { matchWinner } from './bracket.ts';
 import { regularPhaseOver } from './league.ts';
 import type { Objective, TeamOdds } from './simulate.ts';
 import { computeStandings } from './standings.ts';
+import { supercopaArgentinaTeams, supercopaInternacionalTeams } from './titles.ts';
 
 export interface Odds {
   teamId: TeamId;
@@ -154,14 +155,16 @@ function titleState(input: TitleGraphInput, kind: TitleKind, year: number): Titl
       return { kind: 'future' };
     }
     case 'trofeo': {
-      const known = knownTitle(year, 'trofeo');
+      // Se juega después de la final del Clausura: si en estos datos todavía no se jugó, tampoco el Trofeo.
+      const known = titleState(input, 'clausura', year).kind === 'decided' ? knownTitle(year, 'trofeo') : undefined;
       if (known) return { kind: 'decided', ...known };
       return year === current ? { kind: 'open', odds: odds('trofeo') } : { kind: 'future' };
     }
     case 'copaArgentina': {
-      const known = knownTitle(year, 'copaArgentina');
-      if (known) return { kind: 'decided', ...known };
-      if (year !== current) return { kind: 'future' };
+      if (year !== current) {
+        const known = knownTitle(year, 'copaArgentina');
+        return known ? { kind: 'decided', ...known } : { kind: 'future' };
+      }
       const matches = input.cups.find((c) => c.competition === 'copa-argentina')?.matches ?? [];
       const final = matches.find((m) => m.phase === 'final');
       const decided = final && finalResult(final);
@@ -179,18 +182,34 @@ function titleState(input: TitleGraphInput, kind: TitleKind, year: number): Titl
           const p: [number, number] | undefined = input.odds ? [byTeam.get(final.homeId) ?? 0, byTeam.get(final.awayId) ?? 0] : undefined;
           return { kind: 'match', teams: [final.homeId, final.awayId], date: final.date, odds: p };
         }
+        const trofeo = titleState(input, 'trofeo', year - 1);
+        const copa = titleState(input, 'copaArgentina', year - 1);
+        if (trofeo.kind === 'decided' && trofeo.runnerUp && copa.kind === 'decided') {
+          return certain(supercopaArgentinaTeams({ champion: trofeo.champion, runnerUp: trofeo.runnerUp }, copa.champion));
+        }
       }
       return year === current + 1 ? { kind: 'entrants', slots: 2, odds: odds('superArg') } : { kind: 'future' };
     }
     case 'supercopaInternacional': {
       const known = knownTitle(year, 'supercopaInternacional');
       if (known) return { kind: 'decided', ...known };
+      const previous = input.seasons.find((s) => s.season === year - 1);
+      const trofeo = titleState(input, 'trofeo', year - 1);
+      if (year === current && season && previous && trofeo.kind === 'decided') {
+        // Descendieron los que ya no están en Primera.
+        const stay = new Set(season.teams.map((t) => t.id));
+        const relegated = new Set(previous.teams.map((t) => t.id).filter((t) => !stay.has(t)));
+        return certain(supercopaInternacionalTeams(trofeo.champion, annualOrder(previous), relegated));
+      }
       return year === current + 1 ? { kind: 'entrants', slots: 2, odds: odds('superInt') } : { kind: 'future' };
     }
     case 'recopa':
       return year === current + 1 ? { kind: 'entrants', slots: 3, odds: odds('recopa') } : { kind: 'future' };
   }
 }
+
+/** Ya se sabe quiénes la juegan, pero todavía no hay partido programado. */
+const certain = (teams: TeamId[]): TitleState => ({ kind: 'entrants', slots: teams.length, odds: teams.map((teamId) => ({ teamId, probability: 1 })) });
 
 function finalResult(final: Match): TitleState | undefined {
   const champion = matchWinner(final);
@@ -203,9 +222,11 @@ function finalResult(final: Match): TitleState | undefined {
   return { kind: 'decided', champion, runnerUp, score: `${g1}-${g2}${p ? ` (${p[0]}-${p[1]} pen.)` : ''}`, date: final.date };
 }
 
-/** 1° de la tabla anual de una temporada terminada. */
-function leagueChampion(season: SeasonData): TeamId {
+/** Tabla anual de una temporada terminada, del primero al último. */
+function annualOrder(season: SeasonData): TeamId[] {
   const rules = seasonRules(season.season);
   const matches = season.matches.filter((m) => m.phase === 'regular' && rules.annualTournaments.includes(m.tournamentId));
-  return computeStandings(matches, season.teams.map((t) => t.id), 'general')[0].teamId;
+  return computeStandings(matches, season.teams.map((t) => t.id), 'general').map((r) => r.teamId);
 }
+
+const leagueChampion = (season: SeasonData): TeamId => annualOrder(season)[0];

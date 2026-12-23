@@ -159,6 +159,9 @@ export function createSimulation(input: Omit<SimulationInput, 'iterations'>): { 
     const winner = final && matchWinner(final);
     if (winner) finishedFinalists.set(t, { champion: winner, runnerUp: winner === final.homeId ? final.awayId : final.homeId });
   }
+  // El Trofeo ya jugado no se simula. Solo vale si en estos datos ya se jugó la final del Clausura, que define quién lo juega.
+  const clausuraDecided = current.matches.some((m) => m.tournamentId === 'clausura' && m.phase === 'final' && matchWinner(m) !== undefined);
+  const knownTrofeo = clausuraDecided ? knownTitle(input.season, 'trofeo') : undefined;
   const supercopaInternacional = knownTitle(input.season, 'supercopaInternacional');
 
   const p = promediosRules(input.season);
@@ -313,7 +316,7 @@ export function createSimulation(input: Omit<SimulationInput, 'iterations'>): { 
         const plan = trofeoPlan(apertura, finalists);
         const rival = plan.kind === 'final' ? plan.teams[1] : matchWinner(knockout(plan.tiebreak[0], plan.tiebreak[1], true, sampler, rng))!;
         const first = plan.kind === 'final' ? plan.teams[0] : plan.champion;
-        const trofeoWinner = matchWinner(knockout(first, rival, true, sampler, rng))!;
+        const trofeoWinner = knownTrofeo?.champion ?? matchWinner(knockout(first, rival, true, sampler, rng))!;
         const trofeo = { champion: trofeoWinner, runnerUp: trofeoWinner === first ? rival : first };
         objective(trofeo.champion, 'trofeo');
         outcome('champion:trofeo', allTeamIndex.get(trofeo.champion)!);

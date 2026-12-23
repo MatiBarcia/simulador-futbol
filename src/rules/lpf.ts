@@ -43,6 +43,10 @@ const KNOWN_TITLES: Record<number, Partial<Record<KnownTitleId, KnownTitle>>> = 
     copaArgentina: { champion: 'independiente-rivadavia', runnerUp: 'argentinos-juniors', score: '2-2 (5-3 pen.)', date: '2025-11-05' },
   },
   2026: {
+    // River 4-0 Belgrano, 19/12/2026 en el Kempes.
+    trofeo: { champion: 'river-plate', runnerUp: 'belgrano', score: '4-0', date: '2026-12-19' },
+    // Boca 3-0 Platense, 2/12/2026. Desde 2027 la Copa Argentina 2026 deja de bajarse de ESPN.
+    copaArgentina: { champion: 'boca-juniors', runnerUp: 'platense', score: '3-0', date: '2026-12-02' },
     // Rosario Central 3-1 Estudiantes, 26/09/2026 (docs/REGLAS-2026.md, sección 1).
     supercopaInternacional: { champion: 'rosario-central', runnerUp: 'estudiantes-lp', score: '3-1', date: '2026-09-26' },
   },
