@@ -76,6 +76,18 @@ describe('buildTitleGraph', () => {
     }
   });
 
+  it('en 2027 la Recopa de ese año muestra a sus tres participantes', () => {
+    const read = (y: number) => parseSeasonData(JSON.parse(readFileSync(new URL(`../public/data/lpf/${y}.json`, import.meta.url), 'utf8')));
+    const g = buildTitleGraph({ seasons: [2025, 2026, 2027].map(read), cups: [], current: 2027 }, 2027);
+    const { 'recopa-2027': recopa, ...inputs } = g.nodes;
+    expect(recopa.state).toEqual({
+      kind: 'entrants',
+      slots: 3,
+      odds: ['boca-juniors', 'estudiantes-lp', 'rosario-central'].map((teamId) => ({ teamId, probability: 1 })),
+    });
+    for (const node of Object.values(inputs)) expect([node.id, node.state.kind]).toEqual([node.id, 'decided']);
+  });
+
   it('el Trofeo 2026 ya jugado no se sortea en la simulación', () => {
     const read = (path: string) => parseSeasonData(JSON.parse(readFileSync(new URL(`../public/data/${path}/2026.json`, import.meta.url), 'utf8')));
     const result = simulate({ seasons: [read('lpf')], cups: CUP_COMPETITIONS.map(read), season: 2026, fixed: {}, iterations: 50, seed: 3 });

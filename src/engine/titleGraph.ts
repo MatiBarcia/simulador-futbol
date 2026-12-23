@@ -6,7 +6,7 @@ import { matchWinner } from './bracket.ts';
 import { regularPhaseOver } from './league.ts';
 import type { Objective, TeamOdds } from './simulate.ts';
 import { computeStandings } from './standings.ts';
-import { supercopaArgentinaTeams, supercopaInternacionalTeams } from './titles.ts';
+import { recopaTeams, supercopaArgentinaTeams, supercopaInternacionalTeams, type Finalists } from './titles.ts';
 
 export interface Odds {
   teamId: TeamId;
@@ -173,6 +173,8 @@ function titleState(input: TitleGraphInput, kind: TitleKind, year: number): Titl
       return { kind: 'open', odds: odds('copaArgentina'), matches: pending.map(({ homeId, awayId, date, phase }) => ({ homeId, awayId, date, phase })) };
     }
     case 'supercopaArgentina': {
+      const known = year !== current ? knownTitle(year, 'supercopaArgentina') : undefined;
+      if (known) return { kind: 'decided', ...known };
       if (year === current) {
         const final = input.cups.find((c) => c.competition === 'supercopa-argentina')?.matches.find((m) => m.phase === 'final');
         if (final) {
@@ -203,10 +205,18 @@ function titleState(input: TitleGraphInput, kind: TitleKind, year: number): Titl
       }
       return year === current + 1 ? { kind: 'entrants', slots: 2, odds: odds('superInt') } : { kind: 'future' };
     }
-    case 'recopa':
+    case 'recopa': {
+      // La de este año: los títulos que la definen se jugaron el año pasado.
+      if (year === current) {
+        const [copa, superArg, superInt] = (['copaArgentina', 'supercopaArgentina', 'supercopaInternacional'] as const).map((k) => finalists(titleState(input, k, year - 1)));
+        if (copa && superArg && superInt) return certain(recopaTeams(copa, superArg, superInt));
+      }
       return year === current + 1 ? { kind: 'entrants', slots: 3, odds: odds('recopa') } : { kind: 'future' };
+    }
   }
 }
+
+const finalists = (s: TitleState): Finalists | undefined => (s.kind === 'decided' && s.runnerUp ? { champion: s.champion, runnerUp: s.runnerUp } : undefined);
 
 /** Ya se sabe quiénes la juegan, pero todavía no hay partido programado. */
 const certain = (teams: TeamId[]): TitleState => ({ kind: 'entrants', slots: teams.length, odds: teams.map((teamId) => ({ teamId, probability: 1 })) });

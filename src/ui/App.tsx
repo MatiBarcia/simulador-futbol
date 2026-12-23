@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { SeasonData, Team, TeamId } from '../domain/types.ts';
 import { buildLeagueView, nextSeason, type LeagueView } from '../engine/league.ts';
 import { truncate } from '../engine/promedios.ts';
-import { promediosRules, seasonRules } from '../rules/lpf.ts';
+import { FIRST_RECOPA, promediosRules, seasonRules } from '../rules/lpf.ts';
 import { Copas } from './Copas.tsx';
 import { Fixture } from './Fixture.tsx';
 import { Loading } from './Loading.tsx';
@@ -95,7 +95,8 @@ function subMenus(seasons: SeasonData[], current: number, next?: SeasonData): Re
     anual: hasNext ? list([]) : list([current, current + 1].map((y) => ({ id: String(y), label: `Tabla anual ${y}` }))),
     promedios: list([current, current + 1].map((y) => ({ id: String(y), label: `Promedios ${y}` }))),
     fixture,
-    copas: list([current + 1, current + 2].map((y) => ({ id: String(y), label: `Recopa ${y}` }))),
+    // La Recopa de este año, si ya existía, y las dos que siguen.
+    copas: list([current, current + 1, current + 2].filter((y) => y >= FIRST_RECOPA).map((y) => ({ id: String(y), label: `Recopa ${y}` }))),
     simulador: list(SIM_SECTIONS.map((s) => ({ id: s.id, label: s.label }))),
   };
 }

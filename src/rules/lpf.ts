@@ -25,7 +25,10 @@ export const qualificationRules = (season: number) => {
   return { libertadoresTableSpots: 3, sudamericanaSpots: 6 };
 };
 
-export type KnownTitleId = 'trofeo' | 'copaArgentina' | 'supercopaInternacional';
+/** Primer año en que se juega la Recopa de Campeones (art. 31.1). */
+export const FIRST_RECOPA = 2027;
+
+export type KnownTitleId = 'trofeo' | 'copaArgentina' | 'supercopaArgentina' | 'supercopaInternacional';
 
 export interface KnownTitle {
   champion: TeamId;
@@ -47,6 +50,8 @@ const KNOWN_TITLES: Record<number, Partial<Record<KnownTitleId, KnownTitle>>> = 
     trofeo: { champion: 'river-plate', runnerUp: 'belgrano', score: '4-0', date: '2026-12-19' },
     // Boca 3-0 Platense, 2/12/2026. Desde 2027 la Copa Argentina 2026 deja de bajarse de ESPN.
     copaArgentina: { champion: 'boca-juniors', runnerUp: 'platense', score: '3-0', date: '2026-12-02' },
+    // Estudiantes 3-2 Ind. Rivadavia, 12/11/2026. Igual que la Copa Argentina: desde 2027 no se baja más.
+    supercopaArgentina: { champion: 'estudiantes-lp', runnerUp: 'independiente-rivadavia', score: '3-2', date: '2026-11-12' },
     // Rosario Central 3-1 Estudiantes, 26/09/2026 (docs/REGLAS-2026.md, sección 1).
     supercopaInternacional: { champion: 'rosario-central', runnerUp: 'estudiantes-lp', score: '3-1', date: '2026-09-26' },
   },
