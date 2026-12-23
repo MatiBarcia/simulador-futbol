@@ -1672,8 +1672,7 @@ button.own-result[aria-pressed='true']::before {
 .title-card {
   position: relative; /* por encima de las líneas */
   width: 100%;
-  max-width: 260px;
-  padding: 10px 12px;
+  max-width: 250px;
   border-radius: 10px;
   background: var(--surface);
   border: 1px dashed var(--border);
@@ -1688,6 +1687,93 @@ button.own-result[aria-pressed='true']::before {
 .title-card.state-open,
 .title-card.state-entrants {
   border-style: solid;
+}
+
+.title-card.is-open {
+  z-index: 2;
+}
+
+.title-compact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.title-compact:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.title-compact .trophy {
+  width: 28px;
+  height: 31px;
+}
+
+.title-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.title-muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.title-leader,
+.title-crests {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Con dos o tres equipos, en el cuadro chico alcanza con los escudos. */
+.title-crests .team-name {
+  display: none;
+}
+
+/* La tarjeta ampliada tapa a la chica y no ocupa lugar: el árbol no se mueve. El mouse la atraviesa, para poder pasar a la de al lado. */
+.title-expanded {
+  pointer-events: none;
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.28);
+  animation: title-expand 0.14s ease-out;
+  transform-origin: top;
+}
+
+.title-expanded.opens-up {
+  top: auto;
+  bottom: -5px;
+  transform-origin: bottom;
+}
+
+@keyframes title-expand {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-expanded { animation: none; }
 }
 
 .title-card header {

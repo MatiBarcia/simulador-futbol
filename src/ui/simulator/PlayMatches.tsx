@@ -48,7 +48,7 @@ export function PlayMatches({ pending, draft, onChange, onClearAll, ratings, tea
       <div className="play-toolbar">
         <p className="note">
           Elegí quién gana cada partido (o cargá el resultado exacto) y mirá abajo cómo quedarían las posiciones, la tabla anual y los promedios.
-          En cada botón, la chance de ese resultado según el modelo.
+          En cada botón, la chance de ese resultado según lo que va del torneo.
         </p>
         {chosen > 0 && (
           <button className="clear-all" onClick={onClearAll}>

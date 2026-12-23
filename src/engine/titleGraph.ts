@@ -3,6 +3,7 @@
 import type { Match, SeasonData, TeamId } from '../domain/types.ts';
 import { knownTitle, seasonRules } from '../rules/lpf.ts';
 import { matchWinner } from './bracket.ts';
+import { evenCupOdds } from './cups.ts';
 import { regularPhaseOver } from './league.ts';
 import type { Objective, TeamOdds } from './simulate.ts';
 import { computeStandings } from './standings.ts';
@@ -17,7 +18,7 @@ export type TitleState =
   /** Ya se jugó. */
   | { kind: 'decided'; champion: TeamId; runnerUp?: TeamId; score?: string; date?: string }
   /** Ya se sabe quiénes la juegan (un partido). */
-  | { kind: 'match'; teams: [TeamId, TeamId]; date: string; odds?: [number, number] }
+  | { kind: 'match'; teams: [TeamId, TeamId]; date: string }
   /** Se está jugando o falta definir quién la gana: candidatos con su probabilidad de salir campeón. */
   | { kind: 'open'; odds: Odds[]; matches?: Pick<Match, 'homeId' | 'awayId' | 'date' | 'phase'>[] }
   /** Falta definir quiénes la juegan: probabilidad de cada equipo de jugarla. */
@@ -170,7 +171,8 @@ function titleState(input: TitleGraphInput, kind: TitleKind, year: number): Titl
       const decided = final && finalResult(final);
       if (decided) return decided;
       const pending = matches.filter((m) => m.status !== 'finished' && m.status !== 'cancelled');
-      return { kind: 'open', odds: odds('copaArgentina'), matches: pending.map(({ homeId, awayId, date, phase }) => ({ homeId, awayId, date, phase })) };
+      const even = [...evenCupOdds(matches)].map(([teamId, probability]) => ({ teamId, probability })).sort((a, b) => b.probability - a.probability);
+      return { kind: 'open', odds: even, matches: pending.map(({ homeId, awayId, date, phase }) => ({ homeId, awayId, date, phase })) };
     }
     case 'supercopaArgentina': {
       const known = year !== current ? knownTitle(year, 'supercopaArgentina') : undefined;
@@ -180,9 +182,7 @@ function titleState(input: TitleGraphInput, kind: TitleKind, year: number): Titl
         if (final) {
           const decided = finalResult(final);
           if (decided) return decided;
-          const byTeam = new Map(odds('supercopaArgentina').map((o) => [o.teamId, o.probability]));
-          const p: [number, number] | undefined = input.odds ? [byTeam.get(final.homeId) ?? 0, byTeam.get(final.awayId) ?? 0] : undefined;
-          return { kind: 'match', teams: [final.homeId, final.awayId], date: final.date, odds: p };
+          return { kind: 'match', teams: [final.homeId, final.awayId], date: final.date };
         }
         const trofeo = titleState(input, 'trofeo', year - 1);
         const copa = titleState(input, 'copaArgentina', year - 1);

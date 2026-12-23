@@ -23,6 +23,29 @@ export function cupProgress(matches: Match[]): { champion?: TeamId; runnerUp?: T
 }
 
 /**
+ * Chance de cada equipo que sigue en carrera de ganar la copa, con todos los cruces 50 y 50: la mitad por cada ronda que le
+ * falta ganar. Es exacta, así dos equipos en la misma situación muestran siempre lo mismo.
+ */
+export function evenCupOdds(matches: Match[]): Map<TeamId, number> {
+  const last = new Map<TeamId, Match>();
+  for (const m of matches) {
+    const phase = KNOCKOUT_PHASES.indexOf(m.phase);
+    if (phase < 0 || m.status === 'cancelled') continue;
+    for (const t of [m.homeId, m.awayId]) {
+      const other = last.get(t);
+      if (!other || KNOCKOUT_PHASES.indexOf(other.phase) < phase) last.set(t, m);
+    }
+  }
+  const odds = new Map<TeamId, number>();
+  for (const [t, m] of last) {
+    const winner = matchWinner(m);
+    if (winner && winner !== t) continue; // eliminado
+    odds.set(t, 0.5 ** (KNOCKOUT_PHASES.length - KNOCKOUT_PHASES.indexOf(m.phase) - (winner ? 1 : 0)));
+  }
+  return odds;
+}
+
+/**
  * Juega todo lo que falta de una copa con `play` (que siempre tiene que dar un ganador).
  * Si una ronda todavía no tiene los cruces cargados, los ganadores de la anterior se cruzan en orden de fecha
  * (es una aproximación: el cuadro real no viene en los datos).

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { SeasonData, Team, TeamId } from '../domain/types.ts';
 import type { Goal } from '../engine/analysis.ts';
 import { buildLeagueView } from '../engine/league.ts';
-import { DEFAULT_FIT, fitRatings } from '../engine/model.ts';
+import { tournamentRatings } from '../engine/model.ts';
 import { hydrateAnalysis } from '../engine/precomputed.ts';
 import { applyFixed, currentTournament, type FixedResults } from '../engine/simulate.ts';
 import { goalOptions, type SimSectionId } from './simulator/labels.ts';
@@ -47,6 +47,7 @@ export function Simulator({ seasons, cups, current, teams, section, onSection: s
   const season = seasons.find((s) => s.season === current)!;
   const tournamentId = currentTournament(season);
   const tournamentName = season.tournaments.find((t) => t.id === tournamentId)?.name ?? '';
+  const shortName = tournamentName.replace('Torneo ', '');
   const goals = goalOptions(current, tournamentName);
 
   const [teamId, setTeamId] = useStored<TeamId | undefined>('simulador:equipo', undefined);
@@ -82,11 +83,8 @@ export function Simulator({ seasons, cups, current, teams, section, onSection: s
     [cloud],
   );
 
-  const ratings = useMemo(() => {
-    const all = [...seasons, ...cups.filter((c) => c.competition === 'copa-argentina')].flatMap((s) => s.matches);
-    const lastPlayed = all.filter((m) => m.status === 'finished').reduce((max, m) => (m.date > max ? m.date : max), '');
-    return fitRatings(all, { ...DEFAULT_FIT, asOf: lastPlayed });
-  }, [seasons, cups]);
+  const ratings = useMemo(() => tournamentRatings(seasons, current, tournamentId ?? ''), [seasons, current, tournamentId]);
+  const started = season.matches.some((m) => m.tournamentId === tournamentId && m.status === 'finished');
 
   const fixedView = useMemo(
     () => buildLeagueView(seasons.map((s) => (s.season === current ? { ...s, matches: applyFixed(s.matches, fixed) } : s)), current),
@@ -111,9 +109,10 @@ export function Simulator({ seasons, cups, current, teams, section, onSection: s
       <div className="sim-intro">
         <h3>Simulador {current}</h3>
         <p>
-          En la nube jugamos {cloud ? cloud.iterations.toLocaleString('es-AR') : 'miles de'} veces lo que falta de la temporada — los{' '}
-          {pending.length} partidos que faltan de la fase regular, los playoffs del {tournamentName.replace('Torneo ', '')}, la Copa Argentina y las finales de la
-          Libertadores y la Sudamericana — y contamos qué pasa en cada caso. Se recalcula cuando hay resultados nuevos.
+          Jugamos {cloud ? cloud.iterations.toLocaleString('es-AR') : 'miles de'} veces los partidos que faltan y contamos qué pasa en cada caso.{' '}
+          {started
+            ? `Para simularlos solo cuentan los resultados de este ${shortName}: lo que hizo cada equipo en otros torneos no suma.`
+            : `Todavía no se jugó ningún partido del ${shortName}, así que todos arrancan iguales. Las chances se van a separar con los resultados.`}
         </p>
         {cloud && (
           <div className="sim-progress">

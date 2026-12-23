@@ -3,7 +3,7 @@ import type { Goal } from '../../engine/analysis.ts';
 import type { Clinched } from '../../engine/exact.ts';
 import type { TeamOdds } from '../../engine/simulate.ts';
 import { TeamCell } from '../TeamCell.tsx';
-import { pct, type GoalOption } from './labels.ts';
+import { pct, pctFine, type GoalOption } from './labels.ts';
 
 export type RankingId = Goal | 'leagueChampion' | 'copaArgentina' | 'relegated';
 
@@ -67,6 +67,10 @@ export function OddsRanking({ odds, teams, options, selected, onSelect, onTeam, 
           </div>
         ))}
       </div>
+      {selected === 'copaArgentina' && (
+        <p className="note">Es de eliminación directa: cada cruce es 50 y 50, así que los que están en la misma ronda tienen la misma chance.</p>
+      )}
+      {selected === 'relegated' && <p className="note">Acá sí pesan los años anteriores, porque los promedios los suman por reglamento.</p>}
       <ol className="ranking">
         {withChances.map((o) => {
           const p = value(o, selected);
@@ -77,7 +81,7 @@ export function OddsRanking({ odds, teams, options, selected, onSelect, onTeam, 
                 <span className="bar-track" aria-hidden>
                   <span className={`bar ${bad ? 'bar-bad' : ''}`} style={{ width: `${Math.max(p * 100, 1)}%` }} />
                 </span>
-                <span className="ranking-value">{pct(p)}</span>
+                <span className="ranking-value">{selected === 'copaArgentina' ? pctFine(p) : pct(p)}</span>
                 {marks && <Mark mark={markOf(o.teamId)} />}
               </button>
             </li>

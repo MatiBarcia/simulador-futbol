@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { parseSeasonData } from '../src/domain/schema.ts';
 import { CUP_COMPETITIONS, type SeasonData } from '../src/domain/types.ts';
+import { evenCupOdds } from '../src/engine/cups.ts';
 import { buildLeagueView } from '../src/engine/league.ts';
-import { expectedGoals, fitRatings, outcomeProbabilities, scoreGrid } from '../src/engine/model.ts';
+import { expectedGoals, fitRatings, outcomeProbabilities, scoreGrid, tournamentRatings } from '../src/engine/model.ts';
 import { applyFixed, simulate, type FixedResults } from '../src/engine/simulate.ts';
 import { inferRounds } from '../src/engine/rounds.ts';
 import { buildBracket } from '../src/engine/bracket.ts';
@@ -77,6 +80,61 @@ describe('simulate', () => {
     // Solo Estudiantes o Ind. Rivadavia pueden ganar la Supercopa Argentina 2026.
     const supercopa = result.teams.filter((t) => t.supercopaArgentina > 0).map((t) => t.teamId).sort();
     expect(supercopa).toEqual(['estudiantes-lp', 'independiente-rivadavia']);
+  });
+
+  const league = (y: number) => parseSeasonData(JSON.parse(readFileSync(new URL(`../public/data/lpf/${y}.json`, import.meta.url), 'utf8')));
+
+  it('antes de la primera fecha todos tienen la misma chance, sin importar los años anteriores', () => {
+    const next = league(2027);
+    const scheduled = { ...next, matches: next.matches.map((m) => ({ ...m, status: 'scheduled' as const, homeGoals: undefined, awayGoals: undefined })) };
+    const result = simulate({ seasons: [league(2025), league(2026), scheduled], cups: [], season: 2027, fixed: {}, iterations: 100, seed: 5 });
+    for (const t of result.teams) {
+      expect(t.playoffs).toBeCloseTo(8 / 15, 10);
+      expect(t.leagueChampion).toBeCloseTo(1 / 30, 10);
+    }
+    expect(sum(result.teams.map((t) => t.champion))).toBeCloseTo(1, 10);
+    // Un 3 a 0 en la fecha 1 ya separa a los dos que jugaron; los demás siguen iguales entre sí.
+    const [first, ...others] = scheduled.matches;
+    const r = tournamentRatings([league(2026), { ...scheduled, matches: [{ ...first, status: 'finished', homeGoals: 3, awayGoals: 0 }, ...others] }], 2027, 'apertura');
+    expect(r.attack.get(first.homeId)!).toBeGreaterThan(r.attack.get(first.awayId)!);
+    expect([...r.attack.keys()].sort()).toEqual([first.homeId, first.awayId].sort());
+  });
+
+  it('el que no llega ni ganando todo lo que falta tiene 0', () => {
+    const season = league(2026);
+    const last = Math.max(...season.matches.filter((m) => m.tournamentId === 'clausura' && m.phase === 'regular').map((m) => m.round ?? 0));
+    // El Clausura 2026 antes de la última fecha.
+    const matches = season.matches
+      .filter((m) => m.tournamentId !== 'clausura' || m.phase === 'regular')
+      .map((m) => (m.tournamentId === 'clausura' && m.round === last ? { ...m, status: 'scheduled' as const, homeGoals: undefined, awayGoals: undefined } : m));
+    const points = new Map<string, number>();
+    const left = new Map<string, number>();
+    for (const m of matches.filter((x) => x.tournamentId === 'clausura')) {
+      for (const [id, own, rival] of [[m.homeId, m.homeGoals, m.awayGoals], [m.awayId, m.awayGoals, m.homeGoals]] as const) {
+        if (m.status !== 'finished') left.set(id, (left.get(id) ?? 0) + 1);
+        else points.set(id, (points.get(id) ?? 0) + (own! > rival! ? 3 : own === rival ? 1 : 0));
+      }
+    }
+    const zones = Object.values(season.tournaments.find((t) => t.id === 'clausura')!.groups!);
+    // Con 10 por encima alcanza aunque dos desciendan y dejen su lugar.
+    const out = zones.flatMap((ids) => ids.filter((id) => ids.filter((r) => points.get(r)! > points.get(id)! + 3 * (left.get(id) ?? 0)).length >= 10));
+    expect(out.length).toBeGreaterThan(0);
+    const result = simulate({ seasons: [league(2025), { ...season, matches }], cups: [], season: 2026, fixed: {}, iterations: 300, seed: 8 });
+    for (const id of out) expect(result.teams.find((t) => t.teamId === id)).toMatchObject({ playoffs: 0, champion: 0 });
+  });
+
+  it('en la Copa Argentina todos los que están en la misma ronda tienen la misma chance', () => {
+    const read = (path: string) => parseSeasonData(JSON.parse(readFileSync(new URL(`../public/data/${path}/2027.json`, import.meta.url), 'utf8')));
+    const cup = read('copa-argentina').matches.map((m) => ({ ...m, status: 'scheduled' as const, homeGoals: undefined, awayGoals: undefined, penalties: undefined }));
+    const start = evenCupOdds(cup);
+    expect(start.size).toBe(64);
+    expect(new Set(start.values())).toEqual(new Set([1 / 64]));
+    // El que gana duplica su chance y el que pierde queda afuera: siempre suma 1.
+    const [first, ...others] = cup;
+    const after = evenCupOdds([{ ...first, status: 'finished', homeGoals: 1, awayGoals: 0 }, ...others]);
+    expect(after.get(first.homeId)).toBe(1 / 32);
+    expect(after.has(first.awayId)).toBe(false);
+    expect([...after.values()].reduce((a, b) => a + b, 0)).toBeCloseTo(1, 10);
   });
 
   it('es reproducible con la misma semilla', async () => {

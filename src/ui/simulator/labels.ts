@@ -75,6 +75,9 @@ export const pct = (p: number) => {
   return `${Math.round(p * 100)}%`;
 };
 
+/** Con un decimal cuando es chico: "1,6%". */
+export const pctFine = (p: number) => (p > 0 && p < 0.1 ? `${(p * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })}%` : pct(p));
+
 /** Las partes del simulador (se eligen desde el menú). */
 export const SIM_SECTIONS = [
   { id: 'goal', label: '¿Qué necesita mi equipo?' },

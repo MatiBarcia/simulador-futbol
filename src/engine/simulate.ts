@@ -3,9 +3,9 @@
 import type { Match, Phase, SeasonData, TeamId } from '../domain/types.ts';
 import { knownTitle, promediosRules, qualificationRules, seasonRules, type Seed } from '../rules/lpf.ts';
 import { buildBracket, matchWinner } from './bracket.ts';
-import { completeCup, cupProgress } from './cups.ts';
+import { completeCup, cupProgress, evenCupOdds } from './cups.ts';
 import type { ZoneTable } from './league.ts';
-import { DEFAULT_FIT, expectedGoals, fitRatings, MAX_GOALS, scoreGrid, type Ratings } from './model.ts';
+import { expectedGoals, MAX_GOALS, scoreGrid, tournamentRatings, type Ratings } from './model.ts';
 import { computePromedios, seasonTotals, truncate } from './promedios.ts';
 import { allocateCups, type LibertadoresRoute } from './qualification.ts';
 import { computeStandings, type RankedRow } from './standings.ts';
@@ -113,7 +113,7 @@ export function currentTournament(season: SeasonData): string | undefined {
   return withMatches.find((t) => !decided(t)) ?? withMatches.at(-1);
 }
 
-/** Un equipo sin datos en el modelo: cuenta como promedio. */
+/** Un equipo sin datos en el modelo cuenta como promedio: dos así tienen 50% cada uno. */
 const NEUTRAL_TEAM = '';
 
 const isPending = (m: Match) => m.status !== 'finished' && m.status !== 'cancelled';
@@ -137,12 +137,7 @@ export function createSimulation(input: Omit<SimulationInput, 'iterations'>): { 
   const teamIds = current.teams.map((t) => t.id);
   const teamIndex = new Map(teamIds.map((t, i) => [t, i]));
 
-  // El modelo se ajusta con la liga y la Copa Argentina. Los partidos de la CONMEBOL no: los rivales de otros países
-  // juegan muy pocos partidos contra equipos argentinos como para medirlos en la misma escala.
-  const allMatches = [...input.seasons, ...input.cups.filter((c) => c.competition === 'copa-argentina')].flatMap((s) => s.matches);
-  // El modelo se ajusta a la fecha del último partido jugado (así el resultado no depende de cuándo se corre).
-  const lastPlayed = allMatches.filter((m) => m.status === 'finished').reduce((max, m) => (m.date > max ? m.date : max), '');
-  const ratings = fitRatings(allMatches, { ...DEFAULT_FIT, asOf: lastPlayed });
+  const ratings = tournamentRatings(input.seasons, input.season, tournamentId);
   const sampler = new ScoreSampler(ratings, rng);
 
   const seasonMatches = applyFixed(current.matches, input.fixed);
@@ -189,6 +184,10 @@ export function createSimulation(input: Omit<SimulationInput, 'iterations'>): { 
   const eventIndex = new Map(events.map((e, i) => [e.kind === 'match' ? e.id : `champion:${e.competition}`, i]));
   const allTeams = [...new Set([...teamIds, ...input.cups.flatMap((c) => c.teams.map((t) => t.id))])];
   const allTeamIndex = new Map(allTeams.map((t, i) => [t, i]));
+
+  // Estas dos se saben exactas, sin contar simulaciones.
+  const copaArgentinaOdds = evenCupOdds(cup('copa-argentina'));
+  const supercopaOdds = evenCupOdds(cup('supercopa-argentina'));
 
   const run = (iterations: number): SimulationResult => {
     const samples: SimulationSamples = {
@@ -265,10 +264,10 @@ export function createSimulation(input: Omit<SimulationInput, 'iterations'>): { 
       }
 
       // Copas: la Copa Argentina va a penales directos; las finales de la CONMEBOL tienen alargue.
-      // evenOdds: sin datos para comparar a los equipos (finales contra equipos de otros países), cada uno tiene 50%.
-      const playCup = (competition: string, extraTime: boolean, evenOdds: boolean) => {
+      // Son de eliminación directa: cada cruce es 50 y 50, sin importar los equipos (a un partido, el modelo dice poco).
+      const playCup = (competition: string, extraTime: boolean) => {
         const matches = completeCup(cup(competition), (home, away, phase) => {
-          const m = evenOdds ? knockout(NEUTRAL_TEAM, NEUTRAL_TEAM, true, sampler, rng, extraTime) : knockout(home, away, true, sampler, rng, extraTime);
+          const m = knockout(NEUTRAL_TEAM, NEUTRAL_TEAM, true, sampler, rng, extraTime);
           return { ...m, homeId: home, awayId: away, phase };
         });
         for (const m of cup(competition).filter(isPending)) {
@@ -279,12 +278,12 @@ export function createSimulation(input: Omit<SimulationInput, 'iterations'>): { 
         if (progress.champion) outcome(`champion:${competition}`, allTeamIndex.get(progress.champion)!);
         return progress;
       };
-      const copaArgentina = playCup('copa-argentina', false, false);
+      const copaArgentina = playCup('copa-argentina', false);
       if (copaArgentina.champion) objective(copaArgentina.champion, 'copaArgentina');
-      const supercopa = playCup('supercopa-argentina', true, false);
+      const supercopa = playCup('supercopa-argentina', true);
       if (supercopa.champion) objective(supercopa.champion, 'supercopaArgentina');
       const conmebol = (['libertadores', 'sudamericana'] as const).flatMap((c) => {
-        const champ = playCup(c, true, true).champion;
+        const champ = playCup(c, true).champion;
         return champ && teamIndex.has(champ) ? [{ teamId: champ, cup: c }] : [];
       });
 
@@ -316,7 +315,7 @@ export function createSimulation(input: Omit<SimulationInput, 'iterations'>): { 
         const plan = trofeoPlan(apertura, finalists);
         const rival = plan.kind === 'final' ? plan.teams[1] : matchWinner(knockout(plan.tiebreak[0], plan.tiebreak[1], true, sampler, rng))!;
         const first = plan.kind === 'final' ? plan.teams[0] : plan.champion;
-        const trofeoWinner = knownTrofeo?.champion ?? matchWinner(knockout(first, rival, true, sampler, rng))!;
+        const trofeoWinner = knownTrofeo?.champion ?? (rng() < 0.5 ? first : rival);
         const trofeo = { champion: trofeoWinner, runnerUp: trofeoWinner === first ? rival : first };
         objective(trofeo.champion, 'trofeo');
         outcome('champion:trofeo', allTeamIndex.get(trofeo.champion)!);
@@ -345,6 +344,8 @@ export function createSimulation(input: Omit<SimulationInput, 'iterations'>): { 
       ) as Record<Objective, number>;
       return {
         ...byObjective,
+        copaArgentina: copaArgentinaOdds.get(teamId) ?? 0,
+        supercopaArgentina: supercopaOdds.get(teamId) ?? 0,
         teamId,
         group: c.group,
         positions: c.positions.map((n) => n / iterations),
@@ -353,9 +354,21 @@ export function createSimulation(input: Omit<SimulationInput, 'iterations'>): { 
         relegatedByAnnual: c.relegatedByAnnual / iterations,
       };
     });
+    // Sin partidos jugados son todos iguales: que el azar de las simulaciones no le dé 3% a uno y 4% a otro.
+    if (!finishedRegular.some((m) => m.tournamentId === tournamentId)) for (const ids of Object.values(groups)) shareEvenly(teams, ids, ['champion', 'playoffs']);
+    if (finishedRegular.length === 0) shareEvenly(teams, teamIds, ['leagueChampion']);
     return { iterations, tournamentId, simulatedMatches: pending.length, teams, samples };
   };
   return { run };
+}
+
+/** Le da a cada equipo del grupo el promedio del grupo. */
+function shareEvenly(teams: TeamOdds[], ids: TeamId[], objectives: Objective[]) {
+  const members = teams.filter((t) => ids.includes(t.teamId));
+  for (const o of objectives) {
+    const mean = members.reduce((sum, t) => sum + t[o], 0) / members.length;
+    for (const t of members) t[o] = mean;
+  }
 }
 
 /** Suma dos tandas de simulaciones de la misma situación (mismos partidos y eventos). */

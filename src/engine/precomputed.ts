@@ -9,7 +9,7 @@ import type { SimEvent, SimulationResult, TeamOdds } from './simulate.ts';
 export const GOALS: Goal[] = ['libertadores', 'sudamericana', 'playoffs', 'champion', 'safe'];
 
 /** Se sube cuando cambia el formato: un archivo de otra versión no se reutiliza ni se muestra. */
-export const PRECOMPUTED_VERSION = 6; // 6: el Trofeo de Campeones ya jugado no se simula. 5: vuelve la Recopa con las supercopas que se juegan este año (la 4 la armaba con las del año que viene)
+export const PRECOMPUTED_VERSION = 7; // 7: la fuerza de los equipos sale solo del torneo en curso y las copas de eliminación directa son 50 y 50. 6: el Trofeo de Campeones ya jugado no se simula. 5: vuelve la Recopa con las supercopas que se juegan este año (la 4 la armaba con las del año que viene)
 
 type SerializedEffect = Omit<EventEffect, 'event'>;
 
@@ -48,11 +48,14 @@ export function precompute(result: SimulationResult, basedOn: string, exact?: Ex
   const analyses: PrecomputedSimulation['analyses'] = {};
   for (const teamId of result.samples.teams) {
     analyses[teamId] = {};
+    const odds = result.teams.find((t) => t.teamId === teamId)!;
     for (const goal of GOALS) {
       const a = analyzeGoal(result.samples, teamId, goal);
       const strip = ({ event: _event, ...rest }: EventEffect): SerializedEffect => rest;
       analyses[teamId][goal] = {
         ...a,
+        // El mismo número que en el ranking (antes de la primera fecha ahí se reparte parejo).
+        probability: goal !== 'safe' && Math.abs(odds[goal] - a.probability) > 1e-9 ? odds[goal] : a.probability,
         exact: exact?.answer(teamId, goal),
         ownMatches: a.ownMatches.map(strip),
         helpers: a.helpers.slice(0, MAX_HELPERS).map(strip),

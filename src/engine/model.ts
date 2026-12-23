@@ -1,6 +1,6 @@
 // Modelo de goles por partido: Poisson con fuerza de ataque y defensa por equipo, ventaja de local
 // y la corrección de Dixon-Coles para los resultados bajos (el fútbol argentino tiene muchos empates).
-import { isPlayed, type Match, type TeamId } from '../domain/types.ts';
+import { isPlayed, type Match, type SeasonData, type TeamId } from '../domain/types.ts';
 
 export interface Ratings {
   attack: Map<TeamId, number>;
@@ -19,6 +19,8 @@ export interface FitOptions {
   /** Goles ficticios "promedio" que se suman a cada equipo, para no sobreajustar con pocos partidos. */
   priorGoals: number;
   rho: number;
+  /** Goles por equipo de un partido promedio, que cuentan como `matches` partidos ya jugados y sin ventaja de local. */
+  start?: { goals: number; matches: number };
 }
 
 // Calibrado con validación hacia adelante sobre 689 partidos de 2025-2026 (scripts/calibrate.ts).
@@ -41,8 +43,10 @@ export function fitRatings(matches: Match[], options: FitOptions): Ratings {
     homeSum += w * m.homeGoals!;
     awaySum += w * m.awayGoals!;
   }
-  const homeGoals = totalW ? homeSum / totalW : 1.2;
-  const awayGoals = totalW ? awaySum / totalW : 0.9;
+  const { goals, matches: extra } = options.start ?? { goals: 0, matches: 0 };
+  const n = totalW + extra;
+  const homeGoals = n ? (homeSum + goals * extra) / n : 1.2;
+  const awayGoals = n ? (awaySum + goals * extra) / n : 0.9;
   const k = options.priorGoals;
 
   for (let iter = 0; iter < 30; iter++) {
@@ -68,6 +72,22 @@ export function fitRatings(matches: Match[], options: FitOptions): Ratings {
     normalize(defense);
   }
   return { attack, defense, homeGoals, awayGoals, rho: options.rho };
+}
+
+/** Dos fechas de 15 partidos: lo que tarda en pesar más lo que pasó en el torneo que el promedio de arranque. */
+const START_MATCHES = 30;
+
+/**
+ * Fuerza de cada equipo según los partidos ya jugados de ESTE torneo y nada más: lo que hizo en otros torneos o años no
+ * cuenta. Antes de la primera fecha son todos iguales (y tampoco hay ventaja de local: también sale de los resultados).
+ * De los años anteriores solo se toma cuántos goles tiene un partido promedio, que es igual para todos.
+ */
+export function tournamentRatings(seasons: SeasonData[], season: number, tournamentId: string): Ratings {
+  const all = seasons.flatMap((s) => s.matches).filter(isPlayed);
+  const goals = all.length ? all.reduce((sum, m) => sum + m.homeGoals! + m.awayGoals!, 0) / all.length / 2 : 1;
+  const matches = (seasons.find((s) => s.season === season)?.matches ?? []).filter((m) => m.tournamentId === tournamentId && isPlayed(m));
+  const asOf = matches.reduce((max, m) => (m.date > max ? m.date : max), '');
+  return fitRatings(matches, { ...DEFAULT_FIT, asOf, start: { goals, matches: START_MATCHES } });
 }
 
 function normalize(map: Map<TeamId, number>) {

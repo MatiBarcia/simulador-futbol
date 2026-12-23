@@ -1,8 +1,8 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { SeasonData, Team, TeamId } from '../domain/types.ts';
 import { buildTitleGraph, TITLE_NAMES, TITLE_RULES, TREE_COLUMNS, type Odds, type TitleGraph, type TitleNode } from '../engine/titleGraph.ts';
 import { dateFormat, shortDate } from './format.ts';
-import { pct } from './simulator/labels.ts';
+import { pct, pctFine } from './simulator/labels.ts';
 import { TeamCell } from './TeamCell.tsx';
 import { TrophyIcon } from './TrophyIcon.tsx';
 import { usePrecomputed } from './usePrecomputed.ts';
@@ -28,8 +28,7 @@ export function Copas({ seasons, cups, current, year, teams }: Props) {
     <section className="card">
       <h3>Camino a la Recopa de Campeones {year}</h3>
       <p className="note">
-        Cada título define quién juega el de arriba. Los que todavía no se definieron muestran la chance de cada equipo, según las simulaciones del
-        Simulador.
+        Cada título define quién juega el de arriba. Pasá el mouse por un cuadro (o tocalo) para ver el detalle.
       </p>
       <TitleTree graph={graph} teams={teams} />
     </section>
@@ -74,6 +73,18 @@ function TitleTree({ graph, teams }: { graph: TitleGraph; teams: Map<TeamId, Tea
   const container = useRef<HTMLDivElement>(null);
   const cards = useRef(new Map<string, HTMLElement>());
   const [lines, setLines] = useState<Line[]>([]);
+  /** La tarjeta ampliada (una sola a la vez). */
+  const [open, setOpen] = useState<string>();
+
+  // Al tocar en otro lado, se cierra.
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => {
+      if (!cards.current.get(open)?.contains(e.target as Node)) setOpen(undefined);
+    };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [open]);
 
   // Las líneas se dibujan midiendo dónde quedó cada tarjeta (y se vuelven a medir si cambia el tamaño).
   useLayoutEffect(() => {
@@ -127,6 +138,10 @@ function TitleTree({ graph, teams }: { graph: TitleGraph; teams: Map<TeamId, Tea
                 key={id}
                 node={graph.nodes[id]}
                 teams={teams}
+                open={open === id}
+                onOpen={(value) => setOpen((now) => (value ? id : now === id ? undefined : now))}
+                // Las filas de abajo se amplían hacia arriba, para no salirse del recuadro.
+                up={i >= graph.levels.length / 2}
                 style={{ gridColumn: `${col} / span 2` }}
                 ref={(el) => {
                   if (el) cards.current.set(id, el);
@@ -141,27 +156,90 @@ function TitleTree({ graph, teams }: { graph: TitleGraph; teams: Map<TeamId, Tea
   );
 }
 
-function TitleCard({ node, teams, style, ref }: {
+interface CardProps {
   node: TitleNode;
   teams: Map<TeamId, Team>;
+  open: boolean;
+  onOpen: (open: boolean) => void;
+  /** Se amplía hacia arriba en vez de hacia abajo. */
+  up: boolean;
   style: CSSProperties;
   ref: (el: HTMLElement | null) => void;
-}) {
+}
+
+/** Cuadro chico con lo esencial; con el mouse encima (o al tocarlo) se amplía por arriba de los demás, sin mover el árbol. */
+function TitleCard({ node, teams, open, onOpen, up, style, ref }: CardProps) {
+  const title = `${TITLE_NAMES[node.kind]} ${node.year}`;
+  const icon = <TrophyIcon kind={node.kind} muted={node.state.kind === 'future'} />;
+  return (
+    <article
+      ref={ref}
+      className={`title-card state-${node.state.kind} ${open ? 'is-open' : ''}`}
+      style={style}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && onOpen(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && onOpen(false)}
+      onClick={(e) => onOpen((e.nativeEvent as PointerEvent).pointerType === 'mouse' || !open)}
+      onKeyDown={(e) => (e.key === 'Escape' || e.key === 'Tab') && onOpen(false)}
+    >
+      <button type="button" className="title-compact" aria-expanded={open}>
+        {icon}
+        <span className="title-text">
+          <strong>{title}</strong>
+          <Summary node={node} teams={teams} />
+        </span>
+      </button>
+      {open && (
+        <div className={`title-expanded ${up ? 'opens-up' : ''}`}>
+          <header>
+            {icon}
+            <div>
+              <h4>{title}</h4>
+              <p>{TITLE_RULES[node.kind]}</p>
+            </div>
+          </header>
+          <Detail node={node} teams={teams} />
+        </div>
+      )}
+    </article>
+  );
+}
+
+const allEqual = (odds: Odds[]) => odds.length > 1 && odds.every((o) => Math.abs(o.probability - odds[0].probability) < 1e-9);
+const isCertain = (odds: Odds[]) => odds.length > 0 && odds.every((o) => o.probability >= 1);
+
+/** Una sola línea: el campeón, quiénes la juegan o el que más chances tiene. */
+function Summary({ node, teams }: { node: TitleNode; teams: Map<TeamId, Team> }) {
+  const s = node.state;
+  const crests = (ids: TeamId[]) => (
+    <span className="title-crests">
+      {ids.map((id) => (
+        <TeamCell key={id} team={teams.get(id)} />
+      ))}
+    </span>
+  );
+  if (s.kind === 'decided') return <TeamCell team={teams.get(s.champion)} />;
+  if (s.kind === 'match') return crests(s.teams);
+  if (s.kind === 'future') return <span className="title-muted">Se define más adelante</span>;
+  if (s.kind === 'entrants' && isCertain(s.odds)) return crests(s.odds.map((o) => o.teamId));
+  if (s.odds.length === 0) return <span className="title-muted">Por definirse</span>;
+  if (node.kind === 'copaArgentina') return <span className="title-muted">{s.odds.length} equipos en carrera</span>;
+  if (allEqual(s.odds)) return <span className="title-muted">{s.odds.length} equipos, todos iguales</span>;
+  return (
+    <span className="title-leader">
+      <TeamCell team={teams.get(s.odds[0].teamId)} />
+      <span className="title-muted">{pct(s.odds[0].probability)}</span>
+    </span>
+  );
+}
+
+const SHOWN_MATCHES = 3;
+
+function Detail({ node, teams }: { node: TitleNode; teams: Map<TeamId, Team> }) {
   const s = node.state;
   const name = (id: TeamId) => teams.get(id)?.shortName ?? id;
-  return (
-    <article ref={ref} className={`title-card state-${s.kind}`} style={style}>
-      <header>
-        <TrophyIcon kind={node.kind} muted={s.kind === 'future'} />
-        <div>
-          <h4>
-            {TITLE_NAMES[node.kind]} {node.year}
-          </h4>
-          <p>{TITLE_RULES[node.kind]}</p>
-        </div>
-      </header>
-
-      {s.kind === 'decided' && (
+  switch (s.kind) {
+    case 'decided':
+      return (
         <div className="title-result">
           <span className="title-label">Campeón</span>
           <TeamCell team={teams.get(s.champion)} />
@@ -172,47 +250,52 @@ function TitleCard({ node, teams, style, ref }: {
             </small>
           )}
         </div>
-      )}
-
-      {s.kind === 'match' && (
+      );
+    case 'match':
+      return (
         <div className="title-result">
           <span className="title-label">Se juega el {dateFormat.format(new Date(s.date))}</span>
-          {s.teams.map((t, i) => (
-            <div key={t} className="odds-row">
-              <TeamCell team={teams.get(t)} />
-              {s.odds && <strong>{pct(s.odds[i])}</strong>}
-            </div>
+          {s.teams.map((t) => (
+            <TeamCell key={t} team={teams.get(t)} />
           ))}
         </div>
-      )}
-
-      {s.kind === 'open' && (
+      );
+    case 'open': {
+      const matches = [...(s.matches ?? [])].sort((a, b) => a.date.localeCompare(b.date));
+      const even = allEqual(s.odds);
+      return (
         <div className="title-result">
           <span className="title-label">Chance de salir campeón</span>
-          <OddsList odds={s.odds} teams={teams} />
-          {s.matches && s.matches.length > 0 && (
-            <small>
-              Faltan: {s.matches.map((m) => `${name(m.homeId)} vs ${name(m.awayId)} (${shortDate.format(new Date(m.date))})`).join(' · ')}
-            </small>
+          {even ? <span>{pctFine(s.odds[0].probability)} cada uno de los {s.odds.length} equipos</span> : <OddsList odds={s.odds} teams={teams} fine={node.kind === 'copaArgentina'} />}
+          {matches.length > 0 && (
+            <>
+              <span className="title-label">Próximos partidos</span>
+              {matches.slice(0, SHOWN_MATCHES).map((m) => (
+                <small key={`${m.homeId}-${m.awayId}`}>
+                  {name(m.homeId)} vs {name(m.awayId)} · {shortDate.format(new Date(m.date))}
+                </small>
+              ))}
+              {matches.length > SHOWN_MATCHES && <small>y {matches.length - SHOWN_MATCHES} más</small>}
+            </>
           )}
         </div>
-      )}
-
-      {s.kind === 'entrants' && (
+      );
+    }
+    case 'entrants':
+      return (
         <div className="title-result">
-          <span className="title-label">Chance de jugarla</span>
-          <OddsList odds={s.odds} teams={teams} />
+          <span className="title-label">{isCertain(s.odds) ? 'La juegan' : 'Chance de jugarla'}</span>
+          {isCertain(s.odds) ? s.odds.map((o) => <TeamCell key={o.teamId} team={teams.get(o.teamId)} />) : <OddsList odds={s.odds} teams={teams} />}
         </div>
-      )}
-
-      {s.kind === 'future' && <p className="title-future">Se define más adelante</p>}
-    </article>
-  );
+      );
+    case 'future':
+      return <p className="title-future">Se define más adelante</p>;
+  }
 }
 
 const SHOWN = 4;
 
-function OddsList({ odds, teams }: { odds: Odds[]; teams: Map<TeamId, Team> }) {
+function OddsList({ odds, teams, fine }: { odds: Odds[]; teams: Map<TeamId, Team>; fine?: boolean }) {
   if (odds.length === 0) return <p className="title-future">Todavía no hay probabilidades calculadas</p>;
   const rest = odds.length - SHOWN;
   return (
@@ -220,7 +303,7 @@ function OddsList({ odds, teams }: { odds: Odds[]; teams: Map<TeamId, Team> }) {
       {odds.slice(0, SHOWN).map((o) => (
         <div key={o.teamId} className="odds-row">
           <TeamCell team={teams.get(o.teamId)} />
-          <strong>{o.probability >= 1 ? 'Seguro' : pct(o.probability)}</strong>
+          <strong>{o.probability >= 1 ? 'Seguro' : (fine ? pctFine : pct)(o.probability)}</strong>
         </div>
       ))}
       {rest > 0 && <small>y {rest} más</small>}
